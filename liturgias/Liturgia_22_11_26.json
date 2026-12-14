@@ -1,0 +1,202 @@
+{
+  "itens": [
+    {
+      "tipo": "capa",
+      "titulo": "Culto de Celebração",
+      "igreja": "Primeira Igreja Batista No Parque Meia Lua",
+      "frase": "ADORAMOS A DEUS PORQUE ESPERANÇAMOS, VIGILANTES, A VOLTA DE CRISTO JESUS."
+    },
+    {
+      "tipo": "leitura",
+      "rotulo": "CONVOCAÇÃO SOLENE",
+      "titulo": "LEITURA CONGREGACIONAL",
+      "referencia": "1 Tessalonicenses 5:1-11",
+      "subtitulo": ""
+    },
+    {
+      "tipo": "leitura_biblica",
+      "livro_cap": "1 Tessalonicenses 5:1-11",
+      "versao": "ARA",
+      "versiculos": [
+        {
+          "n": 1,
+          "texto": "Irmãos, relativamente aos tempos e às épocas, não há necessidade de que eu vos escreva;"
+        },
+        {
+          "n": 2,
+          "texto": "pois vós mesmos estais inteirados com precisão de que o Dia do Senhor vem como ladrão de noite."
+        },
+        {
+          "n": 3,
+          "texto": "Quando andarem dizendo: Paz e segurança, eis que lhes sobrevirá repentina destruição, como vêm as dores de parto à que está para dar à luz; e de nenhum modo escaparão."
+        },
+        {
+          "n": 4,
+          "texto": "Mas vós, irmãos, não estais em trevas, para que esse Dia como ladrão vos apanhe de surpresa;"
+        },
+        {
+          "n": 5,
+          "texto": "porquanto vós todos sois filhos da luz e filhos do dia; nós não somos da noite, nem das trevas."
+        },
+        {
+          "n": 6,
+          "texto": "Assim, pois, não durmamos como os demais; pelo contrário, vigiemos e sejamos sóbrios."
+        },
+        {
+          "n": 7,
+          "texto": "Ora, os que dormem dormem de noite, e os que se embriagam é de noite que se embriagam."
+        },
+        {
+          "n": 8,
+          "texto": "Nós, porém, que somos do dia, sejamos sóbrios, revestindo-nos da couraça da fé e do amor e tomando como capacete a esperança da salvação;"
+        },
+        {
+          "n": 9,
+          "texto": "porque Deus não nos destinou para a ira, mas para alcançar a salvação mediante nosso Senhor Jesus Cristo,"
+        },
+        {
+          "n": 10,
+          "texto": "que morreu por nós para que, quer vigiemos, quer durmamos, vivamos em união com ele."
+        },
+        {
+          "n": 11,
+          "texto": "Consolai-vos, pois, uns aos outros e edificai-vos reciprocamente, como também estais fazendo."
+        }
+      ],
+      "livro_id": 52,
+      "capitulo": 5,
+      "versiculo_inicio": 1,
+      "versiculo_fim": 11
+    },
+    {
+      "tipo": "convocacao"
+    },
+    {
+      "tipo": "louvor",
+      "arquivo": "louvores/bondade_de_deus.txt",
+      "ordem": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        3,
+        4,
+        7,
+        8,
+        9,
+        7,
+        8,
+        9,
+        3,
+        4
+      ]
+    },
+    {
+      "tipo": "louvor",
+      "arquivo": "louvores/o_amor_de_cristo.txt",
+      "ordem": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        6,
+        7,
+        5,
+        8
+      ]
+    },
+    {
+      "tipo": "consagracao",
+      "rotulo": "CONSAGRAÇÃO A DEUS",
+      "titulo": "ORAÇÃO DE CONFISSÃO",
+      "texto": [
+        "9 Se confessarmos os nossos pecados, ele é fiel e justo para nos perdoar os pecados e nos purificar de toda injustiça."
+      ],
+      "referencia": "1 João 1:9"
+    },
+    {
+      "tipo": "consagracao",
+      "rotulo": "CONSAGRAÇÃO A DEUS",
+      "titulo": "DEDICAÇÃO DOS DÍZIMOS E OFERTAS",
+      "texto": [
+        "1 Quanto à coleta para os santos, fazei vós também como ordenei às igrejas da Galácia.",
+        "2 No primeiro dia da semana, cada um de vós ponha de parte, em casa, conforme a sua prosperidade, e vá juntando, para que se não façam coletas quando eu for."
+      ],
+      "referencia": "1 Coríntios 16:1-2"
+    },
+    {
+      "tipo": "louvor",
+      "arquivo": "louvores/deus_eterno.txt",
+      "ordem": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        3,
+        4,
+        7,
+        8,
+        4,
+        7
+      ]
+    },
+    {
+      "tipo": "consagracao",
+      "rotulo": "CLAMOR A DEUS",
+      "titulo": "INTERCESSÃO",
+      "texto": [
+        "16 Confessai, pois, os vossos pecados uns aos outros e orai uns pelos outros, para serdes curados. Muito pode, por sua eficácia, a súplica do justo."
+      ],
+      "referencia": "Tiago 5:16"
+    },
+    {
+      "tipo": "resposta",
+      "rotulo": "RESPOSTA DE DEUS",
+      "titulo": "A Parabola do Porteiro Vigilante",
+      "passagem": "Marcos 13:32-37",
+      "pregador": ""
+    },
+    {
+      "tipo": "louvor",
+      "arquivo": "louvores/maranata.txt",
+      "ordem": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "tipo": "avisos"
+    },
+    {
+      "tipo": "agenda",
+      "imagens": []
+    },
+    {
+      "tipo": "bencao",
+      "rotulo": "BENÇÃO",
+      "texto": "A graça do Senhor Jesus Cristo, e o amor de Deus, e a comunhão do Espírito Santo sejam com todos vós.",
+      "referencia": "2 Coríntios 13:13"
+    }
+  ]
+}

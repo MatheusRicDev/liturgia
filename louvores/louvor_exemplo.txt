@@ -1,0 +1,12 @@
+titulo: Louvor de Teste
+autor: Autor Exemplo
+---
+Primeira linha da estrofe um
+Segunda linha da estrofe um
+
+Linha do refrão
+Outra linha do refrão
+Mais uma linha do refrão
+
+Estrofe dois com uma linha bem comprida para testar o tamanho da fonte
+Segunda linha curta

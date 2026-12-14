@@ -1,0 +1,1873 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Liturgia Studio</title>
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --dot-color: rgba(15, 23, 42, 0.08);
+    --surface: rgba(255, 255, 255, 0.9);
+    --surface-solid: #ffffff;
+    --surface-2: #f1f5f9;
+    --surface-3: #e2e8f0;
+    --border: rgba(15, 23, 42, 0.12);
+    --border-glow: rgba(37, 99, 235, 0.45);
+    --text: #0b1120;
+    --text-soft: #334155;
+    --muted: #64748b;
+    --accent: #2563eb;
+    --accent-2: #06b6d4;
+    --accent-soft: rgba(37, 99, 235, 0.1);
+    --primary: #10b981;
+    --primary-2: #059669;
+    --primary-text: #ffffff;
+    --ok: #059669;
+    --ok-bg: rgba(16, 185, 129, 0.14);
+    --warn: #d97706;
+    --warn-bg: rgba(245, 158, 11, 0.15);
+    --erro: #dc2626;
+    --erro-bg: rgba(220, 38, 38, 0.12);
+    --shadow: 0 12px 32px rgba(15, 23, 42, 0.07);
+    --shadow-lg: 0 24px 64px rgba(15, 23, 42, 0.2);
+  }
+
+  [data-theme="dark"] {
+    --bg: #040711;
+    --dot-color: rgba(148, 163, 184, 0.12);
+    --surface: rgba(13, 19, 38, 0.84);
+    --surface-solid: #0d1326;
+    --surface-2: #151e38;
+    --surface-3: #1e294a;
+    --border: rgba(148, 163, 184, 0.16);
+    --border-glow: rgba(56, 189, 248, 0.5);
+    --text: #f8fafc;
+    --text-soft: #cbd5e1;
+    --muted: #8b9bb4;
+    --accent: #38bdf8;
+    --accent-2: #818cf8;
+    --accent-soft: rgba(56, 189, 248, 0.13);
+    --primary: #10b981;
+    --primary-2: #34d399;
+    --primary-text: #022c22;
+    --ok: #34d399;
+    --ok-bg: rgba(16, 185, 129, 0.15);
+    --warn: #fbbf24;
+    --warn-bg: rgba(245, 158, 11, 0.15);
+    --erro: #f87171;
+    --erro-bg: rgba(248, 113, 113, 0.16);
+    --shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    --shadow-lg: 0 26px 70px rgba(0, 0, 0, 0.72);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; min-height: 100%; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    color: var(--text);
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(var(--dot-color) 1px, transparent 1px),
+      radial-gradient(circle at 15% 0%, rgba(56, 189, 248, 0.14), transparent 45%),
+      radial-gradient(circle at 85% 100%, rgba(16, 185, 129, 0.12), transparent 45%);
+    background-size: 24px 24px, 100% 100%, 100% 100%;
+    background-attachment: fixed;
+    transition: background-color 0.25s ease, color 0.25s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button, select, input, textarea { font: inherit; }
+
+  button {
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    border-radius: 12px;
+    padding: 9px 15px;
+    font-size: 13.5px;
+    font-weight: 600;
+    min-height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all 0.16s ease;
+  }
+  button:hover { background: var(--surface-3); border-color: var(--border-glow); }
+  button:active { transform: scale(0.97); }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  button.primario {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-2) 100%);
+    border-color: transparent;
+    color: var(--primary-text);
+    font-weight: 700;
+    box-shadow: 0 8px 24px rgba(16, 185, 129, 0.3);
+  }
+  button.primario:hover { filter: brightness(1.07); transform: translateY(-1px); }
+
+  button.secundario {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+    border-color: transparent;
+    color: #fff;
+    box-shadow: 0 8px 22px rgba(56, 189, 248, 0.28);
+  }
+  button.secundario:hover { filter: brightness(1.08); transform: translateY(-1px); }
+
+  button.fantasma {
+    background: transparent;
+    border-color: transparent;
+    color: var(--text-soft);
+  }
+  button.fantasma:hover { background: var(--surface-2); color: var(--text); }
+
+  /* Topbar futurista */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: var(--surface);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 12px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-badge {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent), var(--primary));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 18px;
+    box-shadow: 0 0 20px rgba(56, 189, 248, 0.35);
+    flex-shrink: 0;
+  }
+  .brand-title { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+  .brand-sub { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; }
+
+  .arquivo-pill {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 2px 12px;
+    min-height: 42px;
+  }
+  .arquivo-pill:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .arquivo-pill input {
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+    width: 185px;
+    padding: 6px 0;
+  }
+  .arquivo-pill span { font-size: 12px; font-weight: 700; color: var(--muted); }
+
+  .grow { flex: 1; }
+  .top-acoes { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .top-acoes select {
+    min-height: 42px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 13.5px;
+    font-weight: 600;
+    max-width: 170px;
+    cursor: pointer;
+  }
+  .top-acoes select option { background: var(--surface-solid); color: var(--text); }
+  .btn-icone { min-width: 42px; padding: 8px; font-size: 16px; }
+
+  /* Navegação de passos (2 etapas do Studio) */
+  .stepper-wrap {
+    max-width: 1280px;
+    margin: 16px auto 0;
+    padding: 0 18px;
+  }
+  .stepper {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    background: var(--surface);
+    backdrop-filter: blur(14px);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 6px;
+    box-shadow: var(--shadow);
+  }
+  .step-btn {
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    border-radius: 12px;
+    padding: 10px 12px;
+    min-height: 46px;
+    font-weight: 700;
+    font-size: 13.5px;
+    justify-content: center;
+  }
+  .step-btn:hover { background: var(--surface-2); color: var(--text); border-color: transparent; }
+  .step-btn.ativo {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+    color: #fff;
+    box-shadow: 0 6px 20px rgba(56, 189, 248, 0.28);
+  }
+  .step-num {
+    width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.18);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 800;
+  }
+
+  #banner {
+    background: var(--warn-bg);
+    color: var(--warn);
+    padding: 10px 18px;
+    font-size: 13.5px;
+    font-weight: 600;
+    display: none;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* Container Principal */
+  .workspace {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 18px 18px 96px;
+  }
+  .view { display: none; animation: fadeIn 0.18s ease-out; }
+  .view.ativa { display: block; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Resumo superior do Roteiro */
+  .roteiro-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .status-pills { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .pill {
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-soft);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .pill.ok { background: var(--ok-bg); color: var(--ok); border-color: transparent; }
+  .pill.warn { background: var(--warn-bg); color: var(--warn); border-color: transparent; cursor: pointer; }
+
+  /* Estado vazio (limpo) */
+  .empty-hero {
+    background: var(--surface);
+    backdrop-filter: blur(16px);
+    border: 1px dashed var(--border-glow);
+    border-radius: 22px;
+    padding: 36px 24px;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+  .empty-hero h2 { margin: 0 0 8px; font-size: 22px; font-weight: 800; }
+  .empty-hero p { margin: 0 auto 22px; max-width: 520px; color: var(--text-soft); font-size: 14.5px; line-height: 1.5; }
+  .empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 24px; }
+  .quick-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    gap: 10px;
+    max-width: 920px;
+    margin: 0 auto;
+    text-align: left;
+  }
+  .quick-tile {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 14px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.15s ease;
+  }
+  .quick-tile:hover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    transform: translateY(-2px);
+  }
+  .quick-tile .qt-ico { font-size: 20px; }
+  .quick-tile .qt-nom { font-size: 13px; font-weight: 700; }
+
+  /* Grid de Blocos do Roteiro */
+  .roteiro-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 12px;
+  }
+  .bloco-card {
+    background: var(--surface);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--cor, var(--accent));
+    border-radius: 16px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    transition: all 0.16s ease;
+  }
+  .bloco-card:hover {
+    border-color: var(--border-glow);
+    transform: translateY(-2px);
+  }
+  .bloco-card.sel {
+    box-shadow: 0 0 0 2px var(--accent), var(--shadow);
+  }
+  .bloco-card.arrastando { opacity: 0.4; }
+  .bloco-card.alvo { outline: 2px dashed var(--accent); }
+
+  .bloco-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .bloco-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .dot.ok { background: var(--ok); }
+  .dot.pendente { background: var(--warn); box-shadow: 0 0 8px var(--warn); }
+
+  .bloco-resumo {
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.35;
+    min-height: 22px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .bloco-resumo.vazio { color: var(--warn); font-style: italic; font-weight: 500; }
+
+  .bloco-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+  }
+  .bloco-acoes { display: flex; gap: 4px; }
+  .bloco-acoes button {
+    min-height: 32px;
+    min-width: 32px;
+    padding: 4px 8px;
+    font-size: 12.5px;
+    border-radius: 8px;
+  }
+
+  .add-bar {
+    margin-top: 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 12px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    box-shadow: var(--shadow);
+  }
+  .add-bar select {
+    flex: 1 1 220px;
+    min-height: 42px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-weight: 600;
+  }
+  .add-bar select option { background: var(--surface-solid); color: var(--text); }
+
+  /* Passo 2: Editor Focado */
+  .editor-strip {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 4px 2px 12px;
+    margin-bottom: 12px;
+  }
+  .strip-pill {
+    flex-shrink: 0;
+    padding: 7px 12px;
+    min-height: 36px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-soft);
+  }
+  .strip-pill.ativo {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .strip-pill.pendente { border-color: var(--warn); }
+
+  .editor-card {
+    max-width: 860px;
+    margin: 0 auto;
+    background: var(--surface);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: var(--shadow);
+  }
+  .editor-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .editor-head-left { display: flex; align-items: center; gap: 12px; }
+  .editor-ico {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+  .editor-head h2 { margin: 0; font-size: 20px; font-weight: 800; }
+  .editor-desc { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+  .campo { margin-bottom: 16px; }
+  .campo label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    color: var(--text-soft);
+  }
+  .campo input, .campo textarea, .campo select {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    font-size: 14.5px;
+    background: var(--surface-2);
+    color: var(--text);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .campo select option { background: var(--surface-solid); color: var(--text); }
+  .campo textarea { resize: vertical; line-height: 1.5; }
+  .campo input:focus, .campo textarea:focus, .campo select:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  .campo input.invalido { border-color: var(--erro); box-shadow: 0 0 0 3px var(--erro-bg); }
+
+  .dica { font-size: 12.5px; color: var(--muted); margin-top: 5px; line-height: 1.45; }
+  .dica.erro { color: var(--erro); font-weight: 600; }
+  .linha { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .grade2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .selecao-biblia { display: grid; grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .selecao-biblia .campo { min-width: 0; margin-bottom: 8px; }
+  hr { border: 0; border-top: 1px solid var(--border); margin: 20px 0; }
+
+  .editor-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 22px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* Estrofes */
+  .estrofes { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin-top: 8px; }
+  .estrofe {
+    position: relative;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 12px 12px 46px;
+    background: var(--surface-2);
+    cursor: pointer;
+    font-size: 13.5px;
+    line-height: 1.42;
+    transition: all 0.14s ease;
+  }
+  .estrofe:hover { border-color: var(--accent); background: var(--accent-soft); transform: translateY(-1px); }
+  .estrofe .num {
+    position: absolute; left: 10px; top: 10px; width: 26px; height: 26px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff;
+    font-size: 12.5px; font-weight: 800; display: flex; align-items: center; justify-content: center;
+  }
+  .estrofe .usos {
+    position: absolute; right: 10px; top: 8px; font-size: 11px; color: var(--ok);
+    background: var(--ok-bg); padding: 2px 8px; border-radius: 999px; font-weight: 700;
+  }
+  .sequencia { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chip {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #fff; border-radius: 999px; padding: 4px 12px; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .chip:hover { background: var(--erro); }
+
+  /* Agenda */
+  .zona {
+    border: 2px dashed var(--border-glow);
+    border-radius: 16px;
+    padding: 28px 16px;
+    text-align: center;
+    color: var(--text-soft);
+    cursor: pointer;
+    background: var(--surface-2);
+    font-weight: 600;
+  }
+  .zona.sobre { background: var(--accent-soft); }
+  .miniaturas { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-top: 14px; }
+  .mini { border: 1px solid var(--border); border-radius: 14px; padding: 8px; text-align: center; background: var(--surface-2); }
+  .mini img { max-width: 100%; max-height: 130px; border-radius: 8px; display: block; margin: 0 auto 8px; }
+  .mini .botoes { display: flex; justify-content: center; gap: 4px; }
+  .mini button { padding: 4px 8px; min-height: 32px; font-size: 12.5px; }
+
+  /* Barra fixa inferior (Mobile & Desktop) */
+  .dock-bottom {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 45;
+    background: var(--surface);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-top: 1px solid var(--border);
+    padding: 10px 18px calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+  .dock-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .dock-info { font-size: 13px; font-weight: 600; color: var(--text-soft); }
+  .dock-acoes { display: flex; gap: 8px; }
+
+  /* Modal */
+  #fundo {
+    position: fixed; inset: 0; background: rgba(2, 6, 23, 0.72); backdrop-filter: blur(6px);
+    display: none; align-items: center; justify-content: center; z-index: 60; padding: 14px;
+  }
+  #modal {
+    background: var(--surface-solid); color: var(--text); border: 1px solid var(--border);
+    border-radius: 20px; width: 100%; max-width: 640px; max-height: 92vh; overflow: auto;
+    padding: 22px 24px; box-shadow: var(--shadow-lg);
+  }
+  #modal h3 { margin: 0 0 12px; font-size: 20px; font-weight: 800; }
+  #modal .rodape { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); }
+  .msg-ok { color: var(--ok); font-weight: 600; }
+  .msg-erro { color: var(--erro); font-weight: 600; }
+
+  #toast {
+    position: fixed; bottom: 78px; left: 50%; transform: translateX(-50%);
+    background: #0f172a; color: #fff; border: 1px solid rgba(255, 255, 255, 0.16);
+    padding: 10px 20px; border-radius: 999px; font-size: 13.5px; font-weight: 600;
+    display: none; z-index: 70; box-shadow: var(--shadow-lg); max-width: calc(100vw - 32px); text-align: center;
+  }
+
+  @media (max-width: 780px) {
+    .topbar-inner { padding: 10px 12px; }
+    .arquivo-pill { flex: 1 1 180px; }
+    .arquivo-pill input { width: 100%; min-width: 0; }
+    .grow { display: none; }
+    .top-acoes { width: 100%; }
+    .top-acoes select { flex: 1 1 130px; max-width: none; }
+    .stepper-wrap { padding: 0 12px; margin-top: 10px; }
+    .step-btn { padding: 8px 6px; font-size: 12.5px; gap: 6px; }
+    .workspace { padding: 12px 12px 92px; }
+    .editor-card { padding: 16px; border-radius: 16px; }
+    .grade2 { grid-template-columns: 1fr; }
+    .selecao-biblia { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .selecao-biblia .campo:first-child { grid-column: 1 / -1; }
+    .dock-info { display: none; }
+    .dock-acoes { width: 100%; }
+    .dock-acoes button { flex: 1; }
+    #modal { padding: 16px; }
+    #modal .rodape { flex-direction: column-reverse; }
+    #modal .rodape button { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-badge" aria-hidden="true">✦</div>
+      <div>
+        <div class="brand-title">Liturgia Studio</div>
+        <div class="brand-sub">Gerador de Slides</div>
+      </div>
+    </div>
+
+    <div class="arquivo-pill">
+      <input id="nome" type="text" placeholder="Nome do arquivo" spellcheck="false" title="Nome do arquivo .pptx">
+      <span>.pptx</span>
+    </div>
+
+    <span class="grow"></span>
+
+    <div class="top-acoes">
+      <button id="btnTema" class="btn-icone" type="button" title="Alternar modo claro/escuro" aria-label="Alternar tema">☀️</button>
+      <button id="btnModelo" type="button" title="Remapear slides ou trocar modelo_liturgia.pptx">⚙️ Modelo</button>
+      <button id="btnNovo" type="button" title="Limpar tudo e começar do zero">Limpar</button>
+      <select id="selAbrir" title="Abrir uma liturgia salva no servidor"><option value="">Abrir salva…</option></select>
+      <button id="btnSalvar" type="button" title="Salvar no servidor (JSON)">Salvar</button>
+    </div>
+  </div>
+</header>
+<div id="banner"></div>
+
+<div class="stepper-wrap">
+  <nav class="stepper" aria-label="Etapas da liturgia">
+    <button id="step1Btn" class="step-btn ativo" type="button"><span class="step-num">1</span> Roteiro</button>
+    <button id="step2Btn" class="step-btn" type="button"><span class="step-num">2</span> Editar</button>
+  </nav>
+</div>
+
+<main class="workspace">
+  <!-- VIEW 1: ROTEIRO -->
+  <section id="view1" class="view ativa"></section>
+
+  <!-- VIEW 2: EDITOR FOCADO -->
+  <section id="view2" class="view"></section>
+</main>
+
+<div class="dock-bottom">
+  <div class="dock-inner">
+    <div class="dock-info" id="dockInfo">0 itens · 0 slides</div>
+    <div class="dock-acoes">
+      <button id="btnGerarDock" class="primario" type="button">⚡ Gerar .pptx</button>
+    </div>
+  </div>
+</div>
+
+<div id="fundo"><div id="modal"></div></div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+
+/* ------------------------------------------------------------------ */
+/* Tema claro / escuro                                                 */
+/* ------------------------------------------------------------------ */
+function aplicarTema(tema) {
+  document.documentElement.setAttribute("data-theme", tema);
+  const btn = document.getElementById("btnTema");
+  if (btn) {
+    btn.textContent = tema === "dark" ? "☀️" : "🌙";
+    btn.title = tema === "dark" ? "Mudar para modo claro" : "Mudar para modo escuro";
+  }
+}
+
+function iniciarTema() {
+  const salvo = localStorage.getItem("liturgia_tema");
+  aplicarTema(salvo || "dark");
+}
+
+function alternarTema() {
+  const atual = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+  const proximo = atual === "dark" ? "light" : "dark";
+  localStorage.setItem("liturgia_tema", proximo);
+  aplicarTema(proximo);
+}
+
+/* ------------------------------------------------------------------ */
+/* Persistência em Cookies (com divisão automática em blocos)          */
+/* ------------------------------------------------------------------ */
+const COOKIE_PREFIX = "liturgia_r_";
+
+function apagarCookiesRascunho() {
+  const partes = document.cookie.split(";");
+  for (const p of partes) {
+    const k = p.split("=")[0].trim();
+    if (k.startsWith(COOKIE_PREFIX)) {
+      document.cookie = `${k}=; path=/; max-age=0; SameSite=Lax`;
+    }
+  }
+}
+
+function salvarNoCookie(dados) {
+  try {
+    apagarCookiesRascunho();
+    if (!dados || !Array.isArray(dados.itens) || !dados.itens.length) {
+      return;
+    }
+    const bruto = encodeURIComponent(JSON.stringify(dados));
+    const tamChunk = 3000;
+    const total = Math.ceil(bruto.length / tamChunk);
+    const maxAge = 60 * 60 * 24 * 30;
+    document.cookie = `${COOKIE_PREFIX}n=${total}; path=/; max-age=${maxAge}; SameSite=Lax`;
+    for (let i = 0; i < total; i++) {
+      const fatia = bruto.slice(i * tamChunk, (i + 1) * tamChunk);
+      document.cookie = `${COOKIE_PREFIX}${i}=${fatia}; path=/; max-age=${maxAge}; SameSite=Lax`;
+    }
+  } catch (e) { /* ignora falha de cookie */ }
+}
+
+function lerDoCookie() {
+  try {
+    const mapa = {};
+    for (const p of document.cookie.split(";")) {
+      const idx = p.indexOf("=");
+      if (idx < 0) continue;
+      const k = p.slice(0, idx).trim();
+      const v = p.slice(idx + 1).trim();
+      if (k.startsWith(COOKIE_PREFIX)) mapa[k] = v;
+    }
+    const n = parseInt(mapa[COOKIE_PREFIX + "n"] || "0", 10);
+    if (!n) return null;
+    let bruto = "";
+    for (let i = 0; i < n; i++) {
+      if (mapa[COOKIE_PREFIX + i] === undefined) return null;
+      bruto += mapa[COOKIE_PREFIX + i];
+    }
+    return JSON.parse(decodeURIComponent(bruto));
+  } catch (e) {
+    return null;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Dados básicos                                                       */
+/* ------------------------------------------------------------------ */
+const TIPOS = {
+  capa:            { rotulo: "Capa",                         icone: "🏛️", cor: "#3b82f6", desc: "Slide inicial de boas-vindas do culto." },
+  leitura:         { rotulo: "Leitura congregacional",       icone: "📖", cor: "#8b5cf6", desc: "Título e referência da leitura inicial." },
+  leitura_biblica: { rotulo: "Leitura bíblica (versículos)", icone: "✝️", cor: "#6366f1", desc: "Gera 1 slide centralizado para cada versículo." },
+  convocacao:      { rotulo: "Convocação solene",            icone: "🔔", cor: "#8b5cf6", desc: "Slide padrão de convocação do modelo." },
+  louvor:          { rotulo: "Louvor",                       icone: "🎵", cor: "#10b981", desc: "Escolha o cântico e a ordem das estrofes." },
+  consagracao:     { rotulo: "Consagração / Oração",         icone: "🙏", cor: "#f59e0b", desc: "Confissão, dízimos/ofertas ou intercessão." },
+  resposta:        { rotulo: "Resposta de Deus",             icone: "🕊️", cor: "#ef4444", desc: "Tema da pregação, texto bíblico e pregador." },
+  avisos:          { rotulo: "Avisos",                       icone: "📢", cor: "#64748b", desc: "Slide de abertura dos avisos da semana." },
+  agenda:          { rotulo: "Agenda semanal (imagens)",     icone: "📅", cor: "#0ea5e9", desc: "Envie as imagens da agenda (1 por slide)." },
+  bencao:          { rotulo: "Bênção",                       icone: "✨", cor: "#d946ef", desc: "Slide final de bênção apostólica." },
+};
+
+let S = { nome: "", itens: [], sel: 0 };
+let BIB = {};
+let LISTA_BIB = [];
+let BIBLIA_LIVROS = null;
+let BIBLIA_PROMISE = null;
+
+function irParaPasso(n) {
+  [1, 2].forEach(k => {
+    document.getElementById(`view${k}`).classList.toggle("ativa", k === n);
+    document.getElementById(`step${k}Btn`).classList.toggle("ativo", k === n);
+  });
+  if (n === 1) renderRoteiro();
+  if (n === 2) renderEditor();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+const PADROES_CONSAGRACAO = {
+  "ORAÇÃO DE CONFISSÃO": {
+    rotulo: "CONSAGRAÇÃO A DEUS",
+    titulo: "ORAÇÃO DE CONFISSÃO",
+    texto: "⁹ Se confessarmos os nossos pecados, ele é fiel e justo para nos perdoar os pecados e nos purificar de toda injustiça.",
+    referencia: "1 João 1:9",
+  },
+  "DEDICAÇÃO DOS DÍZIMOS E OFERTAS": {
+    rotulo: "CONSAGRAÇÃO A DEUS",
+    titulo: "DEDICAÇÃO DOS DÍZIMOS E OFERTAS",
+    texto: "¹ Quanto à coleta para os santos, fazei vós também como ordenei às igrejas da Galácia.\n² No primeiro dia da semana, cada um de vós ponha de parte, em casa, conforme a sua prosperidade, e vá juntando, para que se não façam coletas quando eu for.",
+    referencia: "1 Coríntios 16:1,2",
+  },
+  "INTERCESSÃO": {
+    rotulo: "CLAMOR A DEUS",
+    titulo: "INTERCESSÃO",
+    texto: "¹⁶ Confessai, pois, os vossos pecados uns aos outros e orai uns pelos outros, para serdes curados. Muito pode, por sua eficácia, a súplica do justo.",
+    referencia: "Tiago 5:16",
+  },
+};
+
+function aplicarPadraoConsagracao(it, chave) {
+  const p = PADROES_CONSAGRACAO[chave];
+  if (!p) return it;
+  Object.assign(it, { rotulo: p.rotulo, titulo: p.titulo, texto: p.texto, referencia: p.referencia });
+  return it;
+}
+
+function novoItem(tipo) {
+  switch (tipo) {
+    case "capa":            return { tipo, titulo: "Culto de Celebração", igreja: "Primeira Igreja Batista No Parque Meia Lua", frase: "" };
+    case "leitura":         return { tipo, rotulo: "CONVOCAÇÃO SOLENE", titulo: "LEITURA CONGREGACIONAL", referencia: "", subtitulo: "" };
+    case "leitura_biblica": return { tipo, livro_cap: "", versao: "ARA", versTexto: "", livro_id: null, capitulo: null, versiculo_inicio: null, versiculo_fim: null };
+    case "convocacao":      return { tipo };
+    case "louvor":          return { tipo, arquivo: "", ordem: [], titulo: "", autor: "" };
+    case "consagracao":     return aplicarPadraoConsagracao({ tipo }, "ORAÇÃO DE CONFISSÃO");
+    case "resposta":        return { tipo, rotulo: "RESPOSTA DE DEUS", titulo: "", passagem: "", pregador: "" };
+    case "avisos":          return { tipo };
+    case "agenda":          return { tipo, imagens: [] };
+    case "bencao":          return { tipo, rotulo: "BENÇÃO", texto: "", referencia: "" };
+  }
+}
+
+function estadoLimpo() {
+  return { nome: nomePadrao(), sel: 0, itens: [] };
+}
+
+function estadoPadrao() {
+  const confissao = aplicarPadraoConsagracao({ tipo: "consagracao" }, "ORAÇÃO DE CONFISSÃO");
+  const dizimos = aplicarPadraoConsagracao({ tipo: "consagracao" }, "DEDICAÇÃO DOS DÍZIMOS E OFERTAS");
+  const interc = aplicarPadraoConsagracao({ tipo: "consagracao" }, "INTERCESSÃO");
+  const itens = [
+    novoItem("capa"), novoItem("leitura"), novoItem("leitura_biblica"),
+    novoItem("convocacao"), novoItem("louvor"), novoItem("louvor"),
+    confissao, dizimos,
+    novoItem("louvor"), interc, novoItem("resposta"),
+    novoItem("louvor"), novoItem("avisos"), novoItem("agenda"), novoItem("bencao"),
+  ];
+  return { nome: nomePadrao(), sel: 0, itens: garantirConvocacao(itens) };
+}
+
+function nomePadrao() {
+  const d = new Date(), p = n => String(n).padStart(2, "0");
+  return `Liturgia_${p(d.getDate())}_${p(d.getMonth() + 1)}_${String(d.getFullYear()).slice(2)}`;
+}
+
+/* ------------------------------------------------------------------ */
+/* Conversões estado <-> JSON do gerador                               */
+/* ------------------------------------------------------------------ */
+function linhasNaoVazias(txt) {
+  return (txt || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+}
+
+function parseVersiculos(txt) {
+  const out = []; let ultimo = 0;
+  for (const linha of linhasNaoVazias(txt)) {
+    const m = linha.match(/^(\d+)\s*[.:)\-]?\s+(.*)$/);
+    if (m) { ultimo = parseInt(m[1], 10); out.push({ n: ultimo, texto: m[2] }); }
+    else   { ultimo += 1; out.push({ n: ultimo, texto: linha }); }
+  }
+  return out;
+}
+
+function exportar() {
+  return {
+    itens: S.itens.map(it => {
+      const o = { tipo: it.tipo };
+      switch (it.tipo) {
+        case "capa":            Object.assign(o, { titulo: it.titulo, igreja: it.igreja, frase: it.frase }); break;
+        case "leitura":         Object.assign(o, { rotulo: it.rotulo, titulo: it.titulo, referencia: it.referencia, subtitulo: it.subtitulo }); break;
+        case "leitura_biblica": Object.assign(o, { livro_cap: it.livro_cap, versao: it.versao, versiculos: parseVersiculos(it.versTexto), livro_id: it.livro_id, capitulo: it.capitulo, versiculo_inicio: it.versiculo_inicio, versiculo_fim: it.versiculo_fim }); break;
+        case "convocacao": break;
+        case "louvor":
+          o.arquivo = it.arquivo;
+          if (it.ordem && it.ordem.length) o.ordem = it.ordem;
+          if ((it.titulo || "").trim()) o.titulo = it.titulo.trim();
+          if ((it.autor || "").trim()) o.autor = it.autor.trim();
+          break;
+        case "consagracao": {
+          const l = linhasNaoVazias(it.texto);
+          Object.assign(o, { rotulo: it.rotulo, titulo: it.titulo, texto: l.length ? l : [""], referencia: it.referencia });
+          break;
+        }
+        case "resposta": Object.assign(o, { rotulo: it.rotulo, titulo: it.titulo, passagem: it.passagem, pregador: it.pregador }); break;
+        case "agenda":   o.imagens = it.imagens.slice(); break;
+        case "bencao":   Object.assign(o, { rotulo: it.rotulo, texto: it.texto, referencia: it.referencia }); break;
+      }
+      return o;
+    }),
+  };
+}
+
+function importar(dados) {
+  return (dados.itens || []).map(d => {
+    const it = Object.assign(novoItem(d.tipo) || { tipo: d.tipo }, d);
+    if (d.tipo === "leitura_biblica") {
+      it.versTexto = (d.versiculos || []).map(v => `${v.n} ${v.texto}`).join("\n");
+      delete it.versiculos;
+    }
+    if (d.tipo === "consagracao") {
+      it.texto = Array.isArray(d.texto) ? d.texto.join("\n") : (d.texto || "");
+      const chave = (it.titulo || "").trim().toUpperCase();
+      if (!it.texto.trim() && !it.referencia && PADROES_CONSAGRACAO[chave]) {
+        aplicarPadraoConsagracao(it, chave);
+      }
+    }
+    if (d.tipo === "louvor") { it.ordem = d.ordem || []; it.titulo = d.titulo || ""; it.autor = d.autor || ""; }
+    if (d.tipo === "agenda") it.imagens = d.imagens || [];
+    return it;
+  });
+}
+
+function garantirConvocacao(itens) {
+  if (itens.some(it => it.tipo === "convocacao")) return itens;
+  const primeiroLouvor = itens.findIndex(it => it.tipo === "louvor");
+  const ultimaLeituraBiblica = itens.reduce(
+    (ultimo, it, i) => it.tipo === "leitura_biblica" && (primeiroLouvor < 0 || i < primeiroLouvor) ? i : ultimo,
+    -1,
+  );
+  const posicao = ultimaLeituraBiblica >= 0 ? ultimaLeituraBiblica + 1 : (primeiroLouvor >= 0 ? primeiroLouvor : itens.length);
+  itens.splice(posicao, 0, novoItem("convocacao"));
+  return itens;
+}
+
+/* ------------------------------------------------------------------ */
+/* Utilidades de interface                                             */
+/* ------------------------------------------------------------------ */
+function el(tag, attrs, ...filhos) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === "class") e.className = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v);
+  }
+  for (const f of filhos.flat()) if (f != null) e.append(f.nodeType ? f : document.createTextNode(f));
+  return e;
+}
+
+async function api(rota, corpo, metodo) {
+  const opcoes = corpo === undefined && !metodo ? {} : {
+    method: metodo || "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(corpo),
+  };
+  const r = await fetch(rota, opcoes);
+  let dados = {};
+  try { dados = await r.json(); } catch (e) { /* ignora */ }
+  if (!r.ok && !dados.erro) dados.erro = "Erro " + r.status;
+  return dados;
+}
+
+let toastTimer;
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.style.display = "block";
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.style.display = "none", 2800);
+}
+
+function abrirModal(titulo, conteudo, botoes) {
+  const m = document.getElementById("modal");
+  m.replaceChildren(el("h3", {}, titulo), conteudo,
+    el("div", { class: "rodape" }, botoes.map(b => el("button", { type: "button", class: b.primario ? "primario" : (b.secundario ? "secundario" : ""), onclick: b.acao }, b.texto))));
+  document.getElementById("fundo").style.display = "flex";
+}
+function fecharModal() { document.getElementById("fundo").style.display = "none"; }
+
+function campo(it, chave, rotulo, op = {}) {
+  const entrada = op.multi ? el("textarea", { rows: op.linhas || 4 }) : el("input", { type: "text" });
+  entrada.value = it[chave] ?? "";
+  if (op.placeholder) entrada.placeholder = op.placeholder;
+  entrada.addEventListener("input", () => { it[chave] = entrada.value; mudou(); });
+  return el("div", { class: "campo" }, el("label", {}, rotulo), entrada, op.dica ? el("div", { class: "dica" }, op.dica) : null);
+}
+
+/* ------------------------------------------------------------------ */
+/* View 1: Roteiro do Culto                                            */
+/* ------------------------------------------------------------------ */
+function itemPendente(it) {
+  if (it.tipo === "louvor") return !it.arquivo || !BIB[it.arquivo];
+  if (it.tipo === "leitura_biblica") return !it.livro_cap.trim() || !parseVersiculos(it.versTexto).length;
+  return false;
+}
+
+function resumo(it) {
+  switch (it.tipo) {
+    case "capa":    return it.titulo || "";
+    case "leitura": return it.referencia || it.titulo || "";
+    case "leitura_biblica": {
+      const n = parseVersiculos(it.versTexto).length;
+      return it.livro_cap ? `${it.livro_cap} (${n} versículo${n === 1 ? "" : "s"})` : "";
+    }
+    case "convocacao": return "Convocação solene";
+    case "louvor":  return BIB[it.arquivo] ? BIB[it.arquivo].titulo : "";
+    case "consagracao": return it.titulo || "";
+    case "resposta": return it.passagem || "Resposta de Deus";
+    case "avisos":  return "Avisos e agenda semanal";
+    case "agenda":  return `${it.imagens.length} imagem${it.imagens.length === 1 ? "" : "ns"}`;
+    case "bencao":  return it.referencia || (it.texto || "").slice(0, 40) || "";
+  }
+  return "";
+}
+
+function adicionarBloco(tipo) {
+  const pos = S.itens.length ? Math.min(S.sel + 1, S.itens.length) : 0;
+  S.itens.splice(pos, 0, novoItem(tipo));
+  S.sel = pos;
+  mudou();
+  irParaPasso(2);
+}
+
+function renderRoteiro() {
+  const view = document.getElementById("view1");
+  view.replaceChildren();
+
+  if (!S.itens.length) {
+    const tiles = Object.entries(TIPOS).map(([k, v]) =>
+      el("div", { class: "quick-tile", onclick: () => adicionarBloco(k) },
+        el("span", { class: "qt-ico" }, v.icone),
+        el("span", { class: "qt-nom" }, v.rotulo)));
+
+    view.append(el("div", { class: "empty-hero" },
+      el("h2", {}, "Comece uma nova liturgia"),
+      el("p", {}, "Sua área está limpa. Você pode carregar o roteiro padrão de culto com 1 clique ou escolher o primeiro bloco abaixo."),
+      el("div", { class: "empty-actions" },
+        el("button", { type: "button", class: "primario", onclick: () => { const p = estadoPadrao(); aplicarDados(p.nome, p.itens); toast("Roteiro padrão carregado."); } }, "✨ Carregar roteiro padrão do culto")),
+      el("div", { class: "quick-grid" }, tiles)));
+    return;
+  }
+
+  const pendencias = validar();
+  const statusPill = !pendencias.length
+    ? el("span", { class: "pill ok" }, "✓ Tudo pronto para gerar")
+    : el("span", { class: "pill warn", onclick: () => {
+        const p = pendencias.find(x => x.i >= 0);
+        if (p) { S.sel = p.i; mudou(); irParaPasso(2); }
+        toast(pendencias[0].msg);
+      } }, `! ${pendencias.length} pendência${pendencias.length === 1 ? "" : "s"} (toque para resolver)`);
+
+  view.append(el("div", { class: "roteiro-header" },
+    el("div", { class: "status-pills" },
+      el("span", { class: "pill" }, `${S.itens.length} blocos · ${contarSlides()} slides`),
+      statusPill),
+    el("button", { type: "button", class: "fantasma", onclick: () => {
+      if (confirm("Substituir a lista atual pelo roteiro padrão do culto?")) {
+        const p = estadoPadrao(); aplicarDados(p.nome, p.itens);
+      }
+    } }, "✨ Usar roteiro padrão")));
+
+  const grid = el("div", { class: "roteiro-grid" });
+  S.itens.forEach((it, i) => {
+    const meta = TIPOS[it.tipo];
+    const r = resumo(it);
+    const pendente = itemPendente(it);
+
+    const card = el("div", { class: "bloco-card" + (i === S.sel ? " sel" : ""), draggable: "true" },
+      el("div", { class: "bloco-top" },
+        el("span", { class: "bloco-badge" },
+          el("span", { class: `dot ${pendente ? "pendente" : "ok"}` }),
+          `${meta.icone} ${i + 1}. ${meta.rotulo}`),
+        el("span", { style: "color:var(--muted);cursor:grab;font-size:14px", title: "Arraste para reordenar" }, "⋮⋮")),
+      el("div", { class: "bloco-resumo" + (r ? "" : " vazio") }, r || (it.tipo === "louvor" ? "Toque para escolher o louvor…" : "Toque para preencher…")),
+      el("div", { class: "bloco-footer" },
+        el("div", { class: "bloco-acoes" },
+          el("button", { type: "button", title: "Subir 1 posição", onclick: e => { e.stopPropagation(); mover(i, i - 1); } }, "▲"),
+          el("button", { type: "button", title: "Descer 1 posição", onclick: e => { e.stopPropagation(); mover(i, i + 1); } }, "▼"),
+          el("button", { type: "button", title: "Mover para início, fim ou outra posição", onclick: e => { e.stopPropagation(); modalMover(i); } }, "⇅"),
+          el("button", { type: "button", title: "Duplicar", onclick: e => { e.stopPropagation(); duplicar(i); } }, "⧉"),
+          el("button", { type: "button", title: "Remover", onclick: e => { e.stopPropagation(); remover(i); } }, "✕")),
+        el("button", { type: "button", class: "secundario", style: "min-height:32px;padding:4px 12px;font-size:12.5px", onclick: e => { e.stopPropagation(); S.sel = i; irParaPasso(2); } }, "Editar →")));
+
+    card.style.setProperty("--cor", meta.cor);
+    card.addEventListener("click", () => { S.sel = i; irParaPasso(2); });
+    card.addEventListener("dragstart", e => { e.dataTransfer.setData("text/plain", String(i)); card.classList.add("arrastando"); });
+    card.addEventListener("dragend", () => card.classList.remove("arrastando"));
+    card.addEventListener("dragover", e => { e.preventDefault(); card.classList.add("alvo"); });
+    card.addEventListener("dragleave", () => card.classList.remove("alvo"));
+    card.addEventListener("drop", e => {
+      e.preventDefault(); card.classList.remove("alvo");
+      const de = parseInt(e.dataTransfer.getData("text/plain"), 10);
+      if (!isNaN(de)) mover(de, i);
+    });
+    grid.append(card);
+  });
+  view.append(grid);
+
+  const selTipo = el("select", { "aria-label": "Tipo de bloco para adicionar" },
+    Object.entries(TIPOS).map(([k, v]) => el("option", { value: k }, `${v.icone} ${v.rotulo}`)));
+  selTipo.value = "louvor";
+  view.append(el("div", { class: "add-bar" },
+    selTipo,
+    el("button", { type: "button", class: "secundario", onclick: () => adicionarBloco(selTipo.value) }, "+ Adicionar bloco")));
+}
+
+function mover(de, para) {
+  if (para < 0 || para >= S.itens.length || de === para) return;
+  const [x] = S.itens.splice(de, 1);
+  S.itens.splice(para, 0, x);
+  S.sel = para;
+  mudou();
+  renderRoteiro();
+}
+
+function modalMover(i) {
+  const it = S.itens[i];
+  const meta = TIPOS[it.tipo];
+  const r = resumo(it);
+  const ir = (para) => {
+    fecharModal();
+    mover(i, para);
+    toast(`Movido para a posição ${para + 1}.`);
+  };
+
+  const atalhos = el("div", { class: "linha", style: "margin-bottom:14px" },
+    el("button", { type: "button", class: "secundario", disabled: i === 0 ? "disabled" : null, onclick: () => ir(0) }, "⤒ Início (1º)"),
+    el("button", { type: "button", disabled: i === 0 ? "disabled" : null, onclick: () => ir(i - 1) }, "▲ Subir"),
+    el("button", { type: "button", disabled: i === S.itens.length - 1 ? "disabled" : null, onclick: () => ir(i + 1) }, "▼ Descer"),
+    el("button", { type: "button", class: "secundario", disabled: i === S.itens.length - 1 ? "disabled" : null, onclick: () => ir(S.itens.length - 1) }, `⤓ Final (${S.itens.length}º)`));
+
+  const listaPos = el("div", { style: "display:flex;flex-direction:column;gap:6px;max-height:46vh;overflow:auto" },
+    S.itens.map((alvo, idx) => {
+      const mAlvo = TIPOS[alvo.tipo];
+      const atual = idx === i;
+      return el("button", {
+        type: "button",
+        class: atual ? "primario" : "fantasma",
+        style: "justify-content:space-between;border:1px solid var(--border);text-align:left;width:100%",
+        disabled: atual ? "disabled" : null,
+        onclick: () => ir(idx),
+      },
+        el("span", {}, `${idx + 1}. ${mAlvo.icone} ${mAlvo.rotulo}${resumo(alvo) ? " — " + resumo(alvo) : ""}`),
+        el("span", { style: "font-size:11.5px;opacity:.8" }, atual ? "Atual" : "Mover para cá"));
+    }));
+
+  const conteudo = el("div", {},
+    el("p", { class: "dica", style: "margin-top:0;margin-bottom:12px" },
+      `Movendo: ${meta.icone} ${i + 1}. ${meta.rotulo}${r ? " (" + r + ")" : ""}`),
+    atalhos,
+    el("div", { class: "campo" }, el("label", {}, "Ou toque na posição exata:"), listaPos));
+
+  abrirModal("Mover bloco na ordem", conteudo, [{ texto: "Cancelar", acao: fecharModal }]);
+}
+function duplicar(i) {
+  const copia = JSON.parse(JSON.stringify(S.itens[i]));
+  S.itens.splice(i + 1, 0, copia);
+  S.sel = i + 1;
+  mudou();
+  renderRoteiro();
+}
+function remover(i) {
+  if (!confirm("Remover este bloco da liturgia?")) return;
+  S.itens.splice(i, 1);
+  S.sel = Math.max(0, Math.min(S.sel, S.itens.length - 1));
+  mudou();
+  renderRoteiro();
+}
+
+function contarSlides() {
+  let n = 0;
+  for (const it of S.itens) {
+    switch (it.tipo) {
+      case "leitura_biblica": n += parseVersiculos(it.versTexto).length; break;
+      case "louvor": {
+        const L = BIB[it.arquivo];
+        n += 1 + (it.ordem && it.ordem.length ? it.ordem.length : (L ? L.estrofes.length : 0));
+        break;
+      }
+      case "agenda": n += it.imagens.length; break;
+      default: n += 1;
+    }
+  }
+  return n;
+}
+
+/* ------------------------------------------------------------------ */
+/* View 2: Editor Focado                                               */
+/* ------------------------------------------------------------------ */
+function renderEditor() {
+  const view = document.getElementById("view2");
+  view.replaceChildren();
+
+  if (!S.itens.length) {
+    view.append(el("div", { class: "empty-hero" },
+      el("h2", {}, "Nenhum bloco para editar"),
+      el("p", {}, "Adicione blocos no Passo 1 (Roteiro) para começar a editar."),
+      el("button", { type: "button", class: "secundario", onclick: () => irParaPasso(1) }, "← Ir para o Roteiro")));
+    return;
+  }
+
+  S.sel = Math.max(0, Math.min(S.sel, S.itens.length - 1));
+  const strip = el("div", { class: "editor-strip" },
+    S.itens.map((item, i) => {
+      const meta = TIPOS[item.tipo];
+      const pend = itemPendente(item);
+      return el("button", {
+        type: "button",
+        class: `strip-pill${i === S.sel ? " ativo" : ""}${pend ? " pendente" : ""}`,
+        onclick: () => { S.sel = i; renderEditor(); },
+      }, `${meta.icone} ${i + 1}`);
+    }));
+  view.append(strip);
+
+  const it = S.itens[S.sel];
+  const meta = TIPOS[it.tipo];
+  const card = el("div", { class: "editor-card" });
+
+  card.append(el("div", { class: "editor-head" },
+    el("div", { class: "editor-head-left" },
+      el("div", { class: "editor-ico" }, meta.icone),
+      el("div", {},
+        el("h2", {}, `${S.sel + 1}. ${meta.rotulo}`),
+        el("div", { class: "editor-desc" }, meta.desc))),
+    el("button", { type: "button", class: "fantasma", onclick: () => irParaPasso(1) }, "Ver roteiro")));
+
+  switch (it.tipo) {
+    case "capa":
+      card.append(campo(it, "titulo", "Título"), campo(it, "igreja", "Nome da igreja"),
+        campo(it, "frase", "Frase de abertura", { multi: true, linhas: 3, dica: "Sempre será convertida para MAIÚSCULAS e ajustada para não encostar na imagem do slide." }));
+      break;
+    case "leitura":
+      card.append(el("div", { class: "grade2" }, campo(it, "rotulo", "Rótulo (topo)"), campo(it, "titulo", "Título")),
+        campo(it, "referencia", "Referência", { placeholder: "Ex.: Salmo 95:1-11" }),
+        campo(it, "subtitulo", "Subtítulo (rodapé do slide)"));
+      break;
+    case "leitura_biblica":
+      card.append(editorLeituraBiblica(it));
+      break;
+    case "convocacao":
+      card.append(el("p", { class: "dica" }, "Slide de convocação solene conforme o modelo. O texto e o layout já vêm preenchidos."));
+      break;
+    case "louvor":    editorLouvor(it, card); break;
+    case "consagracao":
+      card.append(
+        el("div", { class: "campo" },
+          el("label", {}, "Modelos rápidos (preenchem o texto padrão)"),
+          el("div", { class: "linha" },
+            Object.keys(PADROES_CONSAGRACAO).map(chave =>
+              el("button", { type: "button", class: "fantasma", style: "border:1px solid var(--border);min-height:36px;padding:4px 12px;font-size:12.5px", onclick: () => { aplicarPadraoConsagracao(it, chave); mudou(); renderEditor(); } }, chave)))),
+        el("div", { class: "grade2" }, campo(it, "rotulo", "Rótulo (topo)"), campo(it, "titulo", "Título")),
+        campo(it, "texto", "Texto do rodapé", { multi: true, linhas: 7, dica: "Já vem com o texto padrão; você pode editar livremente. A fonte e a posição se adaptam ao rodapé." }),
+        campo(it, "referencia", "Referência", { placeholder: "Ex.: 1 João 1:9" }));
+      break;
+    case "resposta":
+      card.append(campo(it, "rotulo", "Rótulo (topo)"), campo(it, "titulo", "Título da mensagem"),
+        campo(it, "passagem", "Passagem"), campo(it, "pregador", "Pregador"));
+      break;
+    case "avisos":
+      card.append(el("p", { class: "dica" }, "Slide de título “AVISOS E AGENDA SEMANAL”. Não precisa preencher nada. Coloque as imagens da agenda no bloco “Agenda semanal”."));
+      break;
+    case "agenda":   editorAgenda(it, card); break;
+    case "bencao":
+      card.append(campo(it, "rotulo", "Rótulo (topo)"), campo(it, "texto", "Texto da bênção", { multi: true, linhas: 4 }), campo(it, "referencia", "Referência"));
+      break;
+  }
+
+  card.append(el("div", { class: "editor-nav" },
+    el("button", { type: "button", class: "fantasma", disabled: S.sel === 0 ? "disabled" : null, onclick: () => { S.sel = Math.max(0, S.sel - 1); renderEditor(); } }, "← Anterior"),
+    S.sel < S.itens.length - 1
+      ? el("button", { type: "button", class: "secundario", onclick: () => { S.sel = Math.min(S.itens.length - 1, S.sel + 1); renderEditor(); } }, "Próximo →")
+      : el("button", { type: "button", class: "primario", onclick: () => tentarGerar() }, "⚡ Gerar .pptx")));
+
+  view.append(card);
+}
+
+async function carregarLivrosBiblia() {
+  if (BIBLIA_LIVROS) return BIBLIA_LIVROS;
+  if (!BIBLIA_PROMISE) {
+    BIBLIA_PROMISE = api("/api/biblia/livros").then(dados => {
+      if (dados.erro) throw new Error(dados.erro);
+      BIBLIA_LIVROS = dados.livros;
+      return BIBLIA_LIVROS;
+    }).catch(erro => {
+      BIBLIA_PROMISE = null;
+      throw erro;
+    });
+  }
+  return BIBLIA_PROMISE;
+}
+
+function editorLeituraBiblica(it) {
+  const criarSelect = (rotulo, textoInicial) => {
+    const select = el("select", { disabled: "disabled" }, el("option", { value: "" }, textoInicial));
+    return { select, campo: el("div", { class: "campo" }, el("label", {}, rotulo), select) };
+  };
+  const livroUi = criarSelect("Livro (ARA)", "Carregando livros...");
+  const capituloUi = criarSelect("Capítulo", "Escolha o livro");
+  const inicioUi = criarSelect("Versículo inicial", "Escolha o capítulo");
+  const fimUi = criarSelect("Versículo final", "Escolha o capítulo");
+  const status = el("div", { class: "dica biblia-status" }, "Selecione livro, capítulo e intervalo para preencher automaticamente.");
+  const fonte = el("div", { class: "dica" }, "Fonte: Bíblia Sagrada (Almeida Revista e Atualizada - ARA).");
+  const campoTexto = campo(it, "versTexto", "Versículos (texto ARA, editável)", {
+    multi: true, linhas: 8,
+    placeholder: "Selecione livro, capítulo e intervalo para preencher automaticamente.",
+    dica: "Cada versículo vira um slide centralizado.",
+  });
+  const campoReferencia = campo(it, "livro_cap", "Referência do slide (editável)", { placeholder: "Ex.: João 3" });
+  const texto = campoTexto.querySelector("textarea");
+  const grupo = el("div", { class: "selecao-biblia" }, livroUi.campo, capituloUi.campo, inicioUi.campo, fimUi.campo);
+  let versiculos = [];
+  let requisicao = 0;
+
+  const informar = (msg, erro = false) => { status.textContent = msg; status.classList.toggle("erro", erro); };
+  const limparTrecho = () => { it.livro_cap = ""; it.versTexto = ""; it.versiculo_inicio = null; it.versiculo_fim = null; texto.value = ""; };
+  const criarOpcoesVersiculos = (select, lista, placeholder = "") => {
+    select.replaceChildren(...(placeholder ? [el("option", { value: "" }, placeholder)] : []),
+      ...lista.map(v => el("option", { value: v.numero }, String(v.numero))));
+    select.disabled = !lista.length;
+  };
+  const atualizarFim = (valorPreferido) => {
+    const minimo = Number(inicioUi.select.value);
+    const lista = versiculos.filter(v => v.numero >= minimo);
+    criarOpcoesVersiculos(fimUi.select, lista, "Escolha o versículo final");
+    if (lista.some(v => v.numero === Number(valorPreferido))) fimUi.select.value = String(valorPreferido);
+  };
+  const aplicarTrecho = () => {
+    const livro = BIBLIA_LIVROS?.find(l => l.id === Number(livroUi.select.value));
+    const capitulo = Number(capituloUi.select.value);
+    const inicio = Number(inicioUi.select.value);
+    const fim = Number(fimUi.select.value);
+    if (!livro || !capitulo || !inicio || !fim) return;
+    const escolhidos = versiculos.filter(v => v.numero >= inicio && v.numero <= fim);
+    if (!escolhidos.length) return;
+    it.livro_id = livro.id; it.capitulo = capitulo; it.versiculo_inicio = inicio; it.versiculo_fim = fim;
+    it.livro_cap = `${livro.nome} ${capitulo}`; it.versao = "ARA";
+    it.versTexto = escolhidos.map(v => `${v.numero} ${v.texto}`).join("\n");
+    texto.value = it.versTexto;
+    const refInput = campoReferencia.querySelector("input");
+    if (refInput) refInput.value = it.livro_cap;
+    informar(`Trecho aplicado: ${livro.nome} ${capitulo}:${inicio}-${fim} (ARA).`);
+    mudou();
+  };
+  const carregarCapitulo = async () => {
+    const livroId = Number(livroUi.select.value);
+    const capitulo = Number(capituloUi.select.value);
+    if (!livroId || !capitulo) return;
+    const idAtual = ++requisicao;
+    inicioUi.select.disabled = true; fimUi.select.disabled = true;
+    informar("Carregando capítulo ARA...");
+    let dados;
+    try { dados = await api(`/api/biblia/capitulo?livro=${livroId}&capitulo=${capitulo}`); }
+    catch (erro) { if (idAtual === requisicao) informar("Não consegui carregar o capítulo.", true); return; }
+    if (idAtual !== requisicao || livroId !== Number(livroUi.select.value) || capitulo !== Number(capituloUi.select.value)) return;
+    if (dados.erro) { informar(dados.erro, true); return; }
+    versiculos = dados.versiculos;
+    criarOpcoesVersiculos(inicioUi.select, versiculos);
+    inicioUi.select.value = versiculos.some(v => v.numero === Number(it.versiculo_inicio)) ? String(it.versiculo_inicio) : String(versiculos[0]?.numero || "");
+    atualizarFim(it.versiculo_fim);
+    informar("Escolha o intervalo; o texto será preenchido automaticamente.");
+  };
+  const atualizarCapitulos = livro => {
+    capituloUi.select.replaceChildren(el("option", { value: "" }, livro ? "Escolha o capítulo" : "Escolha o livro"));
+    if (livro) for (let n = 1; n <= livro.capitulos; n++) capituloUi.select.append(el("option", { value: n }, String(n)));
+    capituloUi.select.disabled = !livro;
+    inicioUi.select.replaceChildren(el("option", { value: "" }, "Escolha o capítulo"));
+    fimUi.select.replaceChildren(el("option", { value: "" }, "Escolha o capítulo"));
+    inicioUi.select.disabled = true; fimUi.select.disabled = true;
+  };
+
+  livroUi.select.addEventListener("change", () => {
+    const livro = BIBLIA_LIVROS?.find(l => l.id === Number(livroUi.select.value));
+    limparTrecho(); it.livro_id = livro?.id || null; it.capitulo = null; versiculos = [];
+    atualizarCapitulos(livro);
+    informar(livro ? "Agora escolha o capítulo." : "Selecione livro, capítulo e intervalo para preencher automaticamente.");
+    mudou();
+  });
+  capituloUi.select.addEventListener("change", () => {
+    limparTrecho(); it.capitulo = Number(capituloUi.select.value) || null; versiculos = [];
+    mudou(); carregarCapitulo();
+  });
+  inicioUi.select.addEventListener("change", () => {
+    const fimAtual = fimUi.select.value; limparTrecho(); atualizarFim(fimAtual); aplicarTrecho();
+  });
+  fimUi.select.addEventListener("change", aplicarTrecho);
+
+  carregarLivrosBiblia().then(livros => {
+    livroUi.select.replaceChildren(el("option", { value: "" }, "Escolha o livro"),
+      ...livros.map(l => el("option", { value: l.id }, l.nome)));
+    livroUi.select.disabled = false;
+    if (it.livro_id) {
+      livroUi.select.value = String(it.livro_id);
+      const livro = livros.find(l => l.id === it.livro_id);
+      if (livro) {
+        atualizarCapitulos(livro);
+        if (it.capitulo) { capituloUi.select.value = String(it.capitulo); carregarCapitulo(); }
+      }
+    }
+  }).catch(erro => informar(erro.message, true));
+
+  return el("div", {}, grupo, status, fonte, campoReferencia, campoTexto);
+}
+
+/* ---- Louvor ---- */
+function parseOrdem(txt, max) {
+  const lista = []; const partes = txt.split(/[,\s;]+/).filter(Boolean);
+  for (const p of partes) {
+    let m;
+    if ((m = p.match(/^(\d+)-(\d+)$/))) {
+      let a = +m[1], b = +m[2];
+      if (a > b) [a, b] = [b, a];
+      for (let k = a; k <= b; k++) lista.push(k);
+    } else if (/^\d+$/.test(p)) lista.push(+p);
+    else return { erro: `“${p}” não é um número de estrofe.` };
+  }
+  const fora = lista.find(n => n < 1 || (max && n > max));
+  if (fora) return { erro: `A estrofe ${fora} não existe (este louvor tem ${max}).` };
+  return { lista };
+}
+
+function editorLouvor(it, box) {
+  const sel = el("select", {}, el("option", { value: "" }, "— escolha o louvor —"),
+    LISTA_BIB.map(L => el("option", { value: L.arquivo }, L.titulo + (L.autor ? ` — ${L.autor}` : ""))));
+  sel.value = it.arquivo || "";
+  sel.addEventListener("change", () => { it.arquivo = sel.value; it.ordem = []; mudou(); renderEditor(); });
+
+  const L = BIB[it.arquivo];
+  box.append(el("div", { class: "campo" }, el("label", {}, "Louvor"),
+    el("div", { class: "linha" }, el("div", { style: "flex:1;min-width:220px" }, sel),
+      el("button", { type: "button", onclick: () => modalLouvor(null, it) }, "+ Novo louvor"),
+      L ? el("button", { type: "button", onclick: () => modalLouvor(L, it) }, "Editar letra") : null)));
+
+  if (!L) { box.append(el("p", { class: "dica" }, "Escolha um louvor da lista ou cadastre um novo colando a letra.")); return; }
+
+  const campoOrdem = el("input", { type: "text", placeholder: "Ex.: 1, 2, 3, 2, 4  (vazio = todas em sequência)" });
+  campoOrdem.value = (it.ordem || []).join(", ");
+  const dica = el("div", { class: "dica" });
+  const chips = el("div", { class: "sequencia" });
+
+  const atualizar = (reescrever) => {
+    if (reescrever) campoOrdem.value = it.ordem.join(", ");
+    campoOrdem.classList.remove("invalido"); dica.classList.remove("erro");
+    const n = it.ordem.length || L.estrofes.length;
+    dica.textContent = `${n} slide${n === 1 ? "" : "s"} de estrofe (+ 1 de título). ${it.ordem.length ? "" : "Ordem vazia: todas as estrofes em sequência."}`;
+    chips.replaceChildren(...it.ordem.map((n, i) => el("span", { class: "chip", title: "Clique para tirar da sequência", onclick: () => { it.ordem.splice(i, 1); atualizar(true); mudou(); renderCartoes(); } }, n)));
+  };
+  campoOrdem.addEventListener("input", () => {
+    const r = parseOrdem(campoOrdem.value, L.estrofes.length);
+    if (r.erro) { campoOrdem.classList.add("invalido"); dica.classList.add("erro"); dica.textContent = r.erro; return; }
+    it.ordem = r.lista; atualizar(false);
+    chips.replaceChildren(...it.ordem.map((n, i) => el("span", { class: "chip", onclick: () => { it.ordem.splice(i, 1); atualizar(true); mudou(); renderCartoes(); } }, n)));
+    mudou(); renderCartoes();
+  });
+
+  box.append(el("div", { class: "campo" }, el("label", {}, "Ordem das estrofes (como será cantado)"), campoOrdem, dica, chips,
+    el("div", { class: "linha", style: "margin-top:8px" },
+      el("button", { type: "button", onclick: () => { it.ordem = L.estrofes.map((_, i) => i + 1); atualizar(true); mudou(); renderCartoes(); } }, "Todas em sequência"),
+      el("button", { type: "button", onclick: () => { it.ordem = []; atualizar(true); mudou(); renderCartoes(); } }, "Limpar"))));
+
+  const grade = el("div", { class: "estrofes" });
+  const renderCartoes = () => {
+    grade.replaceChildren(...L.estrofes.map((e, i) => {
+      const usos = it.ordem.filter(n => n === i + 1).length;
+      return el("div", { class: "estrofe", title: "Clique para acrescentar esta estrofe", onclick: () => { it.ordem.push(i + 1); atualizar(true); mudou(); renderCartoes(); } },
+        el("span", { class: "num" }, i + 1), usos ? el("span", { class: "usos" }, `${usos}×`) : null,
+        e.map(l => el("div", {}, l)));
+    }));
+  };
+  box.append(el("div", { class: "campo" }, el("label", {}, "Estrofes do louvor (toque para acrescentar à ordem)"), grade));
+  atualizar(false); renderCartoes();
+
+  box.append(el("hr"), el("div", { class: "grade2" },
+    campo(it, "titulo", "Título no slide de abertura (opcional)", { placeholder: L.titulo }),
+    campo(it, "autor", "Autor / fonte (opcional)", { placeholder: L.autor })));
+}
+
+function modalLouvor(L, itAtual) {
+  const titulo = el("input", { type: "text" });
+  const autor = el("input", { type: "text" });
+  const letra = el("textarea", { rows: 12, placeholder: "Cole a letra aqui.\nSepare as estrofes com uma linha em branco." });
+  const aviso = el("div", { class: "dica" });
+  if (L) { titulo.value = L.titulo; autor.value = L.autor; letra.value = L.estrofes.map(e => e.join("\n")).join("\n\n"); }
+  const conteudo = el("div", {},
+    el("div", { class: "grade2" },
+      el("div", { class: "campo" }, el("label", {}, "Título do louvor"), titulo),
+      el("div", { class: "campo" }, el("label", {}, "Autor / fonte"), autor)),
+    el("div", { class: "campo" }, el("label", {}, "Letra (estrofes separadas por linha em branco)"), letra), aviso);
+  abrirModal(L ? "Editar louvor" : "Novo louvor", conteudo, [
+    { texto: "Cancelar", acao: fecharModal },
+    { texto: "Salvar louvor", primario: true, acao: async () => {
+        const r = await api("/api/louvor", { titulo: titulo.value, autor: autor.value, letra: letra.value, arquivo: L ? L.arquivo : "" });
+        if (r.erro) { aviso.className = "dica erro"; aviso.textContent = r.erro; return; }
+        await carregarBiblioteca();
+        if (itAtual && (!L || itAtual.arquivo === L.arquivo)) { itAtual.arquivo = r.arquivo; if (!L) itAtual.ordem = []; }
+        fecharModal(); mudou(); renderEditor(); toast("Louvor salvo.");
+    } },
+  ]);
+  titulo.focus();
+}
+
+/* ---- Agenda ---- */
+function editorAgenda(it, box) {
+  const entrada = el("input", { type: "file", accept: "image/*", multiple: "multiple", style: "display:none" });
+  const zona = el("div", { class: "zona" }, "📷 Toque aqui ou arraste as imagens da agenda (uma por slide)");
+  const miniaturas = el("div", { class: "miniaturas" });
+
+  const enviar = async (arquivos) => {
+    for (const f of arquivos) {
+      if (!f.type.startsWith("image/")) continue;
+      const r = await fetch("/api/imagem?nome=" + encodeURIComponent(f.name), { method: "POST", body: f });
+      const d = await r.json();
+      if (d.erro) { toast("Erro ao enviar " + f.name + ": " + d.erro); continue; }
+      it.imagens.push(d.arquivo);
+    }
+    mudou(); renderEditor();
+  };
+  zona.addEventListener("click", () => entrada.click());
+  entrada.addEventListener("change", () => enviar(Array.from(entrada.files)));
+  zona.addEventListener("dragover", e => { e.preventDefault(); zona.classList.add("sobre"); });
+  zona.addEventListener("dragleave", () => zona.classList.remove("sobre"));
+  zona.addEventListener("drop", e => { e.preventDefault(); zona.classList.remove("sobre"); enviar(Array.from(e.dataTransfer.files)); });
+
+  it.imagens.forEach((arq, i) => {
+    const src = arq.startsWith("data:") ? arq : "/" + arq;
+    miniaturas.append(el("div", { class: "mini" }, el("img", { src, alt: "Imagem da agenda" }),
+      el("div", { class: "botoes" },
+        el("button", { type: "button", onclick: () => { if (i > 0) { [it.imagens[i - 1], it.imagens[i]] = [it.imagens[i], it.imagens[i - 1]]; mudou(); renderEditor(); } } }, "◀"),
+        el("button", { type: "button", onclick: () => { it.imagens.splice(i, 1); mudou(); renderEditor(); } }, "Remover"),
+        el("button", { type: "button", onclick: () => { if (i < it.imagens.length - 1) { [it.imagens[i + 1], it.imagens[i]] = [it.imagens[i], it.imagens[i + 1]]; mudou(); renderEditor(); } } }, "▶"))));
+  });
+  box.append(zona, entrada, miniaturas);
+}
+
+/* ---- Modelo (.pptx e remapeamento) ---- */
+const ROTULOS_MODELO = {
+  introducao:          "Introdução (antes da capa)",
+  capa:                "Capa",
+  leitura:             "Leitura congregacional",
+  versiculo:           "Versículo bíblico",
+  convocacao:          "Convocação solene",
+  titulo_louvor:       "Título do louvor",
+  estrofe:             "Estrofe do louvor",
+  consagracao:         "Consagração / Oração de Confissão",
+  consagracao_dizimos: "Dedicação dos Dízimos e Ofertas",
+  intercessao:         "Intercessão",
+  resposta:            "Resposta de Deus",
+  bencao:              "Bênção",
+  avisos:              "Avisos",
+  agenda:              "Agenda semanal (imagem)",
+};
+
+async function modalModelo() {
+  const info = await api("/api/modelo");
+  if (info.erro) { toast(info.erro); return; }
+
+  let estadoModelo = info;
+  const statusEl = el("div", { class: "dica", style: "margin-bottom:12px" });
+  const listaEl = el("div", { class: "grade2", style: "margin-top:10px" });
+  const avisoEl = el("div", { class: "dica" });
+  const inputArq = el("input", { type: "file", accept: ".pptx", style: "display:none" });
+  const selects = {};
+
+  const renderCampos = () => {
+    const slides = estadoModelo.slides || [];
+    const indices = estadoModelo.indices || {};
+    statusEl.textContent = estadoModelo.modelo_ok
+      ? `Modelo atual: ${slides.length} slides disponíveis. Escolha qual slide do PowerPoint corresponde a cada tipo.`
+      : "Nenhum modelo_liturgia.pptx encontrado no servidor. Envie um arquivo .pptx abaixo.";
+    listaEl.replaceChildren();
+
+    Object.entries(ROTULOS_MODELO).forEach(([chave, rotulo]) => {
+      const sel = el("select", { disabled: slides.length ? null : "disabled" },
+        slides.length
+          ? slides.map(s => el("option", { value: s.indice }, `Slide ${s.numero} — ${s.resumo}`))
+          : [el("option", { value: "" }, "Envie um .pptx primeiro")]);
+      if (slides.length && indices[chave] !== undefined) {
+        sel.value = String(indices[chave]);
+      }
+      selects[chave] = sel;
+      listaEl.append(el("div", { class: "campo", style: "margin-bottom:8px" }, el("label", {}, rotulo), sel));
+    });
+  };
+
+  inputArq.addEventListener("change", async () => {
+    const f = inputArq.files[0];
+    if (!f) return;
+    avisoEl.className = "dica";
+    avisoEl.textContent = "Enviando novo modelo…";
+    try {
+      const r = await fetch("/api/modelo/arquivo", { method: "POST", body: f });
+      const d = await r.json();
+      if (!r.ok || d.erro) {
+        avisoEl.className = "dica erro";
+        avisoEl.textContent = d.erro || "Erro ao enviar modelo.";
+        return;
+      }
+      estadoModelo = {
+        modelo_ok: true,
+        slides: d.slides,
+        indices: d.indices,
+        padrao: estadoModelo.padrao,
+      };
+      document.getElementById("banner").style.display = "none";
+      renderCampos();
+      avisoEl.className = "dica msg-ok";
+      avisoEl.textContent = `Modelo atualizado (${d.total_slides} slides)! Confira o mapeamento abaixo e clique em Salvar.`;
+    } catch (e) {
+      avisoEl.className = "dica erro";
+      avisoEl.textContent = "Falha ao enviar o arquivo .pptx.";
+    } finally {
+      inputArq.value = "";
+    }
+  });
+
+  renderCampos();
+
+  const conteudo = el("div", {},
+    statusEl,
+    el("div", { class: "linha", style: "margin-bottom:10px" },
+      el("button", { type: "button", class: "secundario", onclick: () => inputArq.click() }, "📤 Trocar modelo (.pptx)"),
+      el("button", { type: "button", class: "fantasma", onclick: () => {
+        const padrao = estadoModelo.padrao || {};
+        Object.entries(selects).forEach(([k, sel]) => {
+          if (padrao[k] !== undefined && Array.from(sel.options).some(o => o.value === String(padrao[k]))) {
+            sel.value = String(padrao[k]);
+          }
+        });
+        toast("Padrão restaurado (clique em Salvar para aplicar).");
+      } }, "Restaurar padrão"),
+      inputArq),
+    listaEl,
+    avisoEl);
+
+  abrirModal("Configurar Modelo (.pptx)", conteudo, [
+    { texto: "Cancelar", acao: fecharModal },
+    { texto: "Salvar mapeamento", primario: true, acao: async () => {
+        const novos = {};
+        for (const [k, sel] of Object.entries(selects)) {
+          novos[k] = parseInt(sel.value, 10);
+        }
+        const r = await api("/api/modelo/indices", { indices: novos });
+        if (r.erro) {
+          avisoEl.className = "dica erro";
+          avisoEl.textContent = r.erro;
+          return;
+        }
+        fecharModal();
+        toast("Mapeamento do modelo salvo!");
+    } },
+  ]);
+}
+
+/* ------------------------------------------------------------------ */
+/* Ações gerais                                                        */
+/* ------------------------------------------------------------------ */
+function atualizarContagem() {
+  const txt = `${S.itens.length} bloco${S.itens.length === 1 ? "" : "s"} · ${contarSlides()} slide${contarSlides() === 1 ? "" : "s"}`;
+  document.getElementById("dockInfo").textContent = txt;
+}
+
+let cookieTimer;
+function mudou() {
+  atualizarContagem();
+  clearTimeout(cookieTimer);
+  cookieTimer = setTimeout(() => salvarNoCookie(S), 350);
+}
+
+async function carregarBiblioteca() {
+  LISTA_BIB = await api("/api/louvores");
+  BIB = {}; LISTA_BIB.forEach(L => BIB[L.arquivo] = L);
+}
+
+function validar() {
+  const problemas = [];
+  if (!S.itens.length) problemas.push({ i: -1, msg: "Adicione pelo menos um bloco na liturgia." });
+  if (!S.nome.trim()) problemas.push({ i: -1, msg: "Escreva o nome do arquivo (campo no topo da página)." });
+  S.itens.forEach((it, i) => {
+    const n = i + 1, rot = TIPOS[it.tipo].rotulo;
+    if (it.tipo === "louvor") {
+      if (!it.arquivo || !BIB[it.arquivo]) problemas.push({ i, msg: `Bloco ${n} (${rot}): escolha o louvor.` });
+      else {
+        const r = parseOrdem((it.ordem || []).join(","), BIB[it.arquivo].estrofes.length);
+        if (r.erro) problemas.push({ i, msg: `Bloco ${n} (${rot}): ${r.erro}` });
+      }
+    }
+    if (it.tipo === "leitura_biblica") {
+      if (!it.livro_cap.trim()) problemas.push({ i, msg: `Bloco ${n} (${rot}): preencha o livro e capítulo.` });
+      if (!parseVersiculos(it.versTexto).length) problemas.push({ i, msg: `Bloco ${n} (${rot}): coloque pelo menos um versículo.` });
+    }
+  });
+  return problemas;
+}
+
+function tentarGerar() {
+  const problemas = validar();
+  if (problemas.length) {
+    const p = problemas.find(x => x.i >= 0);
+    if (p) { S.sel = p.i; irParaPasso(2); }
+    abrirModal("Falta preencher", el("ul", {}, problemas.map(x => el("li", {}, x.msg))), [{ texto: "Ok", primario: true, acao: fecharModal }]);
+    return;
+  }
+  executarGeracao(false);
+}
+
+function baixarBase64Pptx(b64, nomeArquivo) {
+  const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+  const blob = new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.presentationml.presentation" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = nomeArquivo;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 3000);
+}
+
+async function executarGeracao(sobrescrever) {
+  const btn = document.getElementById("btnGerarDock");
+  if (btn) { btn.disabled = true; btn.textContent = "Gerando…"; }
+  const r = await api("/api/gerar", { nome: S.nome, dados: exportar(), sobrescrever: !!sobrescrever });
+  if (btn) { btn.disabled = false; btn.textContent = "⚡ Gerar .pptx"; }
+
+  if (r.existe) {
+    if (confirm(`Já existe uma liturgia chamada “${r.nome}.pptx”. Substituir?`)) return executarGeracao(true);
+    return;
+  }
+  if (!r.ok) {
+    abrirModal("Não foi possível gerar", el("p", { class: "msg-erro" }, r.erro || "Erro desconhecido."), [{ texto: "Ok", primario: true, acao: fecharModal }]);
+    return;
+  }
+  abrirModal("Liturgia gerada!", el("div", {},
+      el("p", { class: "msg-ok" }, `${r.slides} slides — arquivo “${r.arquivo}”.`),
+      el("p", { class: "dica" }, "Clique em “Baixar arquivo” para fazer o download da apresentação.")),
+    [{ texto: "Baixar arquivo", primario: true, acao: () => {
+        if (r.pptx_base64) baixarBase64Pptx(r.pptx_base64, r.arquivo);
+        else window.location = "/download?f=" + encodeURIComponent(r.arquivo);
+      } },
+     { texto: "Fechar", acao: fecharModal }]);
+  atualizarListaJsons();
+}
+
+async function atualizarListaJsons(lista) {
+  const e = lista ? { jsons: lista } : await api("/api/estado");
+  const sel = document.getElementById("selAbrir");
+  sel.replaceChildren(el("option", { value: "" }, "Abrir salva…"), ...e.jsons.map(n => el("option", { value: n }, n)));
+}
+
+function aplicarDados(nome, itens) {
+  S = { nome, itens, sel: 0 };
+  document.getElementById("nome").value = nome;
+  salvarNoCookie(S);
+  atualizarContagem();
+  irParaPasso(1);
+}
+
+/* ------------------------------------------------------------------ */
+/* Inicialização                                                       */
+/* ------------------------------------------------------------------ */
+async function iniciar() {
+  iniciarTema();
+  document.getElementById("btnTema").addEventListener("click", alternarTema);
+  document.getElementById("btnModelo").addEventListener("click", modalModelo);
+  document.getElementById("step1Btn").addEventListener("click", () => irParaPasso(1));
+  document.getElementById("step2Btn").addEventListener("click", () => irParaPasso(2));
+
+  const estado = await api("/api/estado");
+  LISTA_BIB = estado.louvores; BIB = {}; LISTA_BIB.forEach(L => BIB[L.arquivo] = L);
+  await atualizarListaJsons(estado.jsons);
+  if (!estado.modelo_ok) {
+    const b = document.getElementById("banner");
+    b.style.display = "block";
+    b.textContent = "Não encontrei o modelo_liturgia.pptx na pasta do servidor.";
+  }
+
+  const salvoCookie = lerDoCookie();
+  if (salvoCookie && Array.isArray(salvoCookie.itens) && salvoCookie.itens.length) {
+    const itensCookie = salvoCookie.itens.map(it => {
+      if (it.tipo === "consagracao") {
+        const chave = (it.titulo || "").trim().toUpperCase();
+        if (!(it.texto || "").trim() && !it.referencia && PADROES_CONSAGRACAO[chave]) {
+          aplicarPadraoConsagracao(it, chave);
+        }
+      }
+      return it;
+    });
+    S = {
+      nome: salvoCookie.nome || nomePadrao(),
+      itens: itensCookie,
+      sel: Math.min(salvoCookie.sel || 0, itensCookie.length - 1),
+    };
+  } else {
+    S = estadoLimpo();
+  }
+
+  document.getElementById("nome").value = S.nome;
+  atualizarContagem();
+  irParaPasso(1);
+
+  document.getElementById("nome").addEventListener("input", e => { S.nome = e.target.value; mudou(); });
+  document.getElementById("btnNovo").addEventListener("click", () => {
+    if (!S.itens.length || confirm("Limpar toda a liturgia atual e começar do zero?")) {
+      apagarCookiesRascunho();
+      const limpo = estadoLimpo();
+      aplicarDados(limpo.nome, limpo.itens);
+      toast("Liturgia limpa.");
+    }
+  });
+  document.getElementById("selAbrir").addEventListener("change", async e => {
+    if (!e.target.value) return;
+    const r = await api("/api/json?nome=" + encodeURIComponent(e.target.value));
+    e.target.value = "";
+    if (r.erro) { toast(r.erro); return; }
+    aplicarDados(r.nome, importar(r.dados));
+    toast("Liturgia aberta.");
+  });
+  document.getElementById("btnSalvar").addEventListener("click", async () => {
+    if (!S.nome.trim()) { toast("Escreva o nome do arquivo primeiro."); return; }
+    const r = await api("/api/salvar_json", { nome: S.nome, dados: exportar() });
+    if (r.erro) toast(r.erro); else { toast(`Salvo em liturgias/${r.nome}.json`); atualizarListaJsons(); }
+  });
+  document.getElementById("btnGerarDock").addEventListener("click", () => tentarGerar());
+  document.getElementById("fundo").addEventListener("mousedown", e => { if (e.target.id === "fundo") fecharModal(); });
+}
+iniciar();
+</script>
+</body>
+</html>

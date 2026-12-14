@@ -1,0 +1,121 @@
+{
+  "itens": [
+    {
+      "tipo": "capa",
+      "titulo": "Culto de Celebração",
+      "igreja": "Primeira Igreja Batista No Parque Meia Lua",
+      "frase": "Adoramos a Deus porque ele é bom"
+    },
+    {
+      "tipo": "leitura",
+      "rotulo": "CONVOCAÇÃO SOLENE",
+      "titulo": "LEITURA CONGREGACIONAL",
+      "referencia": "Salmos 23:1-10",
+      "subtitulo": ""
+    },
+    {
+      "tipo": "leitura_biblica",
+      "livro_cap": "Salmos 23",
+      "versao": "ARA",
+      "versiculos": [
+        {
+          "n": 1,
+          "texto": "O SENHOR é o meu pastor; nada me faltará."
+        },
+        {
+          "n": 2,
+          "texto": "Ele me faz repousar em pastos verdejantes. Leva-me para junto das águas de descanso;"
+        },
+        {
+          "n": 3,
+          "texto": "refrigera-me a alma. Guia-me pelas veredas da justiça por amor do seu nome."
+        },
+        {
+          "n": 4,
+          "texto": "Ainda que eu ande pelo vale da sombra da morte, não temerei mal nenhum, porque tu estás comigo; o teu bordão e o teu cajado me consolam."
+        },
+        {
+          "n": 5,
+          "texto": "Preparas-me uma mesa na presença dos meus adversários, unges-me a cabeça com óleo; o meu cálice transborda."
+        },
+        {
+          "n": 6,
+          "texto": "Bondade e misericórdia certamente me seguirão todos os dias da minha vida; e habitarei na Casa do SENHOR para todo o sempre."
+        }
+      ],
+      "livro_id": 19,
+      "capitulo": 23,
+      "versiculo_inicio": 1,
+      "versiculo_fim": 6
+    },
+    {
+      "tipo": "convocacao"
+    },
+    {
+      "tipo": "louvor",
+      "arquivo": "louvores/ajuntamento.txt"
+    },
+    {
+      "tipo": "louvor",
+      "arquivo": "louvores/aguardo_o_dia.txt"
+    },
+    {
+      "tipo": "consagracao",
+      "rotulo": "CONSAGRAÇÃO A DEUS",
+      "titulo": "ORAÇÃO DE CONFISSÃO",
+      "texto": [
+        "⁹ Se confessarmos os nossos pecados, ele é fiel e justo para nos perdoar os pecados e nos purificar de toda injustiça."
+      ],
+      "referencia": "1 João 1:9"
+    },
+    {
+      "tipo": "consagracao",
+      "rotulo": "CONSAGRAÇÃO A DEUS",
+      "titulo": "DEDICAÇÃO DOS DÍZIMOS E OFERTAS",
+      "texto": [
+        "¹ Quanto à coleta para os santos, fazei vós também como ordenei às igrejas da Galácia.",
+        "² No primeiro dia da semana, cada um de vós ponha de parte, em casa, conforme a sua prosperidade, e vá juntando, para que se não façam coletas quando eu for."
+      ],
+      "referencia": "1 Coríntios 16:1,2"
+    },
+    {
+      "tipo": "louvor",
+      "arquivo": "louvores/agradeco.txt"
+    },
+    {
+      "tipo": "consagracao",
+      "rotulo": "CLAMOR A DEUS",
+      "titulo": "INTERCESSÃO",
+      "texto": [
+        "¹⁶ Confessai, pois, os vossos pecados uns aos outros e orai uns pelos outros, para serdes curados. Muito pode, por sua eficácia, a súplica do justo."
+      ],
+      "referencia": "Tiago 5:16"
+    },
+    {
+      "tipo": "resposta",
+      "rotulo": "RESPOSTA DE DEUS",
+      "titulo": "O menino e a porteira",
+      "passagem": "Lucas 4:1-4",
+      "pregador": "Pr. Alex Mello"
+    },
+    {
+      "tipo": "louvor",
+      "arquivo": "louvores/colossenses_1.txt"
+    },
+    {
+      "tipo": "avisos"
+    },
+    {
+      "tipo": "agenda",
+      "imagens": [
+        "agenda_imagens/chatgpt_image_30_de_ago_de_2026_04_09_05.png"
+      ]
+    },
+    {
+      "tipo": "bencao",
+      "rotulo": "BENÇÃO",
+      "texto": "",
+      "referencia": ""
+    }
+  ]
+}

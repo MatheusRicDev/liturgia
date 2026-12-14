@@ -1,0 +1,109 @@
+{
+  "itens": [
+    {
+      "tipo": "capa",
+      "titulo": "Culto de Celebração",
+      "igreja": "Primeira Igreja Batista No Parque Meia Lua",
+      "frase": ""
+    },
+    {
+      "tipo": "leitura",
+      "rotulo": "CONVOCAÇÃO SOLENE",
+      "titulo": "LEITURA CONGREGACIONAL",
+      "referencia": "",
+      "subtitulo": ""
+    },
+    {
+      "tipo": "leitura_biblica",
+      "livro_cap": "Levítico 1",
+      "versao": "ARA",
+      "versiculos": [
+        {
+          "n": 4,
+          "texto": "Porá a sua mão sobre a cabeça do holocausto, e este será aceito a favor dele, para a sua expiação."
+        },
+        {
+          "n": 5,
+          "texto": "Depois imolará o novilho perante o Senhor; e os filhos de Arão, os sacerdotes, oferecerão o sangue, e espargirão o sangue em redor sobre o altar que está à porta da tenda da revelação."
+        },
+        {
+          "n": 6,
+          "texto": "Então esfolará o holocausto, e o partirá nos seus pedaços."
+        },
+        {
+          "n": 7,
+          "texto": "E os filhos de Arão, o sacerdote, porão fogo sobre o altar, pondo em ordem a lenha sobre o fogo;"
+        }
+      ],
+      "livro_id": 3,
+      "capitulo": 1,
+      "versiculo_inicio": 4,
+      "versiculo_fim": 7
+    },
+    {
+      "tipo": "convocacao"
+    },
+    {
+      "tipo": "louvor",
+      "arquivo": "louvores/ate_te_ver.txt"
+    },
+    {
+      "tipo": "louvor",
+      "arquivo": "louvores/buscaremos.txt"
+    },
+    {
+      "tipo": "consagracao",
+      "rotulo": "CONSAGRAÇÃO A DEUS",
+      "titulo": "ORAÇÃO DE CONFISSÃO",
+      "texto": [
+        ""
+      ],
+      "referencia": ""
+    },
+    {
+      "tipo": "consagracao",
+      "rotulo": "CONSAGRAÇÃO A DEUS",
+      "titulo": "DEDICAÇÃO DOS DÍZIMOS E OFERTAS",
+      "texto": [
+        ""
+      ],
+      "referencia": ""
+    },
+    {
+      "tipo": "louvor",
+      "arquivo": "louvores/buscaremos.txt"
+    },
+    {
+      "tipo": "consagracao",
+      "rotulo": "CLAMOR A DEUS",
+      "titulo": "INTERCESSÃO",
+      "texto": [
+        ""
+      ],
+      "referencia": ""
+    },
+    {
+      "tipo": "resposta",
+      "rotulo": "RESPOSTA DE DEUS",
+      "passagem": "",
+      "pregador": ""
+    },
+    {
+      "tipo": "louvor",
+      "arquivo": "louvores/eu_me_rendo.txt"
+    },
+    {
+      "tipo": "avisos"
+    },
+    {
+      "tipo": "agenda",
+      "imagens": []
+    },
+    {
+      "tipo": "bencao",
+      "rotulo": "BENÇÃO",
+      "texto": "",
+      "referencia": ""
+    }
+  ]
+}

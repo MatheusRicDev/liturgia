@@ -1,0 +1,202 @@
+{
+  "itens": [
+    {
+      "tipo": "capa",
+      "titulo": "Culto de Celebração",
+      "igreja": "Primeira Igreja Batista No Parque Meia Lua",
+      "frase": "ADORAMOS A DEUS POR SUA GRACIOSA PACIÊNCIA."
+    },
+    {
+      "tipo": "leitura",
+      "rotulo": "CONVOCAÇÃO SOLENE",
+      "titulo": "LEITURA CONGREGACIONAL",
+      "referencia": "Salmo 95:1-11",
+      "subtitulo": ""
+    },
+    {
+      "tipo": "leitura_biblica",
+      "livro_cap": "Salmos 95",
+      "versao": "ARA",
+      "versiculos": [
+        {
+          "n": 1,
+          "texto": "Vinde, cantemos ao SENHOR, com júbilo, celebremos o Rochedo da nossa salvação."
+        },
+        {
+          "n": 2,
+          "texto": "Saiamos ao seu encontro, com ações de graças, vitoriemo-lo com salmos."
+        },
+        {
+          "n": 3,
+          "texto": "Porque o SENHOR é o Deus supremo e o grande Rei acima de todos os deuses."
+        },
+        {
+          "n": 4,
+          "texto": "Nas suas mãos estão as profundezas da terra, e as alturas dos montes lhe pertencem."
+        },
+        {
+          "n": 5,
+          "texto": "Dele é o mar, pois ele o fez; obra de suas mãos, os continentes."
+        },
+        {
+          "n": 6,
+          "texto": "Vinde, adoremos e prostremo-nos; ajoelhemos diante do SENHOR, que nos criou."
+        },
+        {
+          "n": 7,
+          "texto": "Ele é o nosso Deus, e nós, povo do seu pasto e ovelhas de sua mão. Hoje, se ouvirdes a sua voz,"
+        },
+        {
+          "n": 8,
+          "texto": "não endureçais o coração, como em Meribá, como no dia de Massá, no deserto,"
+        },
+        {
+          "n": 9,
+          "texto": "quando vossos pais me tentaram, pondo-me à prova, não obstante terem visto as minhas obras."
+        },
+        {
+          "n": 10,
+          "texto": "Durante quarenta anos, estive desgostado com essa geração e disse: é povo de coração transviado, não conhece os meus caminhos."
+        },
+        {
+          "n": 11,
+          "texto": "Por isso, jurei na minha ira: não entrarão no meu descanso."
+        }
+      ],
+      "livro_id": 19,
+      "capitulo": 95,
+      "versiculo_inicio": 1,
+      "versiculo_fim": 11
+    },
+    {
+      "tipo": "convocacao"
+    },
+    {
+      "tipo": "louvor",
+      "arquivo": "louvores/contemple_a_deus.txt",
+      "ordem": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        3,
+        4,
+        7,
+        8,
+        3,
+        4,
+        9,
+        3,
+        4
+      ]
+    },
+    {
+      "tipo": "louvor",
+      "arquivo": "louvores/o_amor_de_cristo.txt",
+      "ordem": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        6,
+        7,
+        5,
+        8
+      ]
+    },
+    {
+      "tipo": "consagracao",
+      "rotulo": "CONSAGRAÇÃO A DEUS",
+      "titulo": "ORAÇÃO DE CONFISSÃO",
+      "texto": [
+        "9 Se confessarmos os nossos pecados, ele é fiel e justo para nos perdoar os pecados e nos purificar de toda injustiça."
+      ],
+      "referencia": "1 João 1:9"
+    },
+    {
+      "tipo": "consagracao",
+      "rotulo": "CONSAGRAÇÃO A DEUS",
+      "titulo": "DEDICAÇÃO DOS DÍZIMOS E OFERTAS",
+      "texto": [
+        "1 Quanto à coleta para os santos, fazei vós também como ordenei às igrejas da Galácia.",
+        "2 No primeiro dia da semana, cada um de vós ponha de parte, em casa, conforme a sua prosperidade, e vá juntando, para que se não façam coletas quando eu for."
+      ],
+      "referencia": "1 Coríntios 16:1-2"
+    },
+    {
+      "tipo": "louvor",
+      "arquivo": "louvores/tua_forte_mao.txt",
+      "ordem": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "tipo": "consagracao",
+      "rotulo": "CLAMOR A DEUS",
+      "titulo": "INTERCESSÃO",
+      "texto": [
+        "16 Confessai, pois, os vossos pecados uns aos outros e orai uns pelos outros, para serdes curados. Muito pode, por sua eficácia, a súplica do justo."
+      ],
+      "referencia": "Tiago 5:16"
+    },
+    {
+      "tipo": "resposta",
+      "rotulo": "RESPOSTA DE DEUS",
+      "titulo": "A Parabola da Figueira Estéril",
+      "passagem": "Lucas 13:6-9",
+      "pregador": "Pr.Patrick McClure"
+    },
+    {
+      "tipo": "louvor",
+      "arquivo": "louvores/senhor, eu preciso.txt",
+      "ordem": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        3,
+        4,
+        7,
+        8,
+        7,
+        8,
+        3,
+        4
+      ]
+    },
+    {
+      "tipo": "avisos"
+    },
+    {
+      "tipo": "agenda",
+      "imagens": []
+    },
+    {
+      "tipo": "bencao",
+      "rotulo": "BENÇÃO",
+      "texto": "A graça do Senhor Jesus Cristo, e o amor de Deus, e a comunhão do Espírito Santo sejam com todos vós.",
+      "referencia": "2 Coríntios 13:13"
+    }
+  ]
+}

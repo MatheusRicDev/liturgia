@@ -1,0 +1,194 @@
+{
+  "itens": [
+    {
+      "tipo": "capa",
+      "titulo": "Culto de Celebração",
+      "igreja": "Primeira Igreja Batista No Parque Meia Lua",
+      "frase": "ADORAMOS A DEUS PORQUE SEU REINO TRARÁ JUSTIÇA PARA OS QUE SOFREM."
+    },
+    {
+      "tipo": "leitura",
+      "rotulo": "CONVOCAÇÃO SOLENE",
+      "titulo": "LEITURA CONGREGACIONAL",
+      "referencia": "Isaías 61:1-9",
+      "subtitulo": ""
+    },
+    {
+      "tipo": "leitura_biblica",
+      "livro_cap": "Isaías 61",
+      "versao": "ARA",
+      "versiculos": [
+        {
+          "n": 1,
+          "texto": "O Espírito do SENHOR Deus está sobre mim, porque o SENHOR me ungiu para pregar boas-novas aos quebrantados, enviou-me a curar os quebrantados de coração, a proclamar libertação aos cativos e a pôr em liberdade os algemados;"
+        },
+        {
+          "n": 2,
+          "texto": "a apregoar o ano aceitável do SENHOR e o dia da vingança do nosso Deus; a consolar todos os que choram"
+        },
+        {
+          "n": 3,
+          "texto": "e a pôr sobre os que em Sião estão de luto uma coroa em vez de cinzas, óleo de alegria, em vez de pranto, veste de louvor, em vez de espírito angustiado; a fim de que se chamem carvalhos de justiça, plantados pelo SENHOR para a sua glória."
+        },
+        {
+          "n": 4,
+          "texto": "Edificarão os lugares antigamente assolados, restaurarão os de antes destruídos e renovarão as cidades arruinadas, destruídas de geração em geração."
+        },
+        {
+          "n": 5,
+          "texto": "Estranhos se apresentarão e apascentarão os vossos rebanhos; estrangeiros serão os vossos lavradores e os vossos vinhateiros."
+        },
+        {
+          "n": 6,
+          "texto": "Mas vós sereis chamados sacerdotes do SENHOR, e vos chamarão ministros de nosso Deus; comereis as riquezas das nações e na sua glória vos gloriareis."
+        },
+        {
+          "n": 7,
+          "texto": "Em lugar da vossa vergonha, tereis dupla honra; em lugar da afronta, exultareis na vossa herança; por isso, na vossa terra possuireis o dobro e tereis perpétua alegria."
+        },
+        {
+          "n": 8,
+          "texto": "Porque eu, o SENHOR, amo o juízo e odeio a iniquidade do roubo; dar-lhes-ei fielmente a sua recompensa e com eles farei aliança eterna."
+        },
+        {
+          "n": 9,
+          "texto": "A sua posteridade será conhecida entre as nações, os seus descendentes, no meio dos povos; todos quantos os virem os reconhecerão como família bendita do SENHOR."
+        }
+      ],
+      "livro_id": 23,
+      "capitulo": 61,
+      "versiculo_inicio": 1,
+      "versiculo_fim": 9
+    },
+    {
+      "tipo": "convocacao"
+    },
+    {
+      "tipo": "louvor",
+      "arquivo": "louvores/bendito seja deus e pai.txt",
+      "ordem": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        5,
+        6,
+        11,
+        12,
+        13,
+        14,
+        5,
+        6,
+        5,
+        6
+      ]
+    },
+    {
+      "tipo": "louvor",
+      "arquivo": "louvores/senhor, eu preciso.txt",
+      "ordem": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        3,
+        4,
+        7,
+        8,
+        7,
+        8,
+        3,
+        4
+      ]
+    },
+    {
+      "tipo": "consagracao",
+      "rotulo": "CONSAGRAÇÃO A DEUS",
+      "titulo": "ORAÇÃO DE CONFISSÃO",
+      "texto": [
+        "9 Se confessarmos os nossos pecados, ele é fiel e justo para nos perdoar os pecados e nos purificar de toda injustiça."
+      ],
+      "referencia": "1 João 1:9"
+    },
+    {
+      "tipo": "consagracao",
+      "rotulo": "CONSAGRAÇÃO A DEUS",
+      "titulo": "DEDICAÇÃO DOS DÍZIMOS E OFERTAS",
+      "texto": [
+        "1 Quanto à coleta para os santos, fazei vós também como ordenei às igrejas da Galácia.",
+        "2 No primeiro dia da semana, cada um de vós ponha de parte, em casa, conforme a sua prosperidade, e vá juntando, para que se não façam coletas quando eu for."
+      ],
+      "referencia": "1 Coríntios 16:1-2"
+    },
+    {
+      "tipo": "louvor",
+      "arquivo": "louvores/crer e observar.txt",
+      "ordem": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        3,
+        6,
+        7,
+        3,
+        8,
+        9,
+        3
+      ]
+    },
+    {
+      "tipo": "consagracao",
+      "rotulo": "CLAMOR A DEUS",
+      "titulo": "INTERCESSÃO",
+      "texto": [
+        "16 Confessai, pois, os vossos pecados uns aos outros e orai uns pelos outros, para serdes curados. Muito pode, por sua eficácia, a súplica do justo."
+      ],
+      "referencia": "Tiago 5:16"
+    },
+    {
+      "tipo": "resposta",
+      "rotulo": "RESPOSTA DE DEUS",
+      "titulo": "",
+      "passagem": "Mateus 20:1-16",
+      "pregador": "Pr.Patrick McClure"
+    },
+    {
+      "tipo": "louvor",
+      "arquivo": "louvores/cristo venceu.txt",
+      "ordem": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        3,
+        4,
+        7
+      ]
+    },
+    {
+      "tipo": "avisos"
+    },
+    {
+      "tipo": "agenda",
+      "imagens": []
+    },
+    {
+      "tipo": "bencao",
+      "rotulo": "BENÇÃO",
+      "texto": "A graça do Senhor Jesus Cristo, e o amor de Deus, e a comunhão do Espírito Santo sejam com todos vós.",
+      "referencia": "2 Coríntios 13:13"
+    }
+  ]
+}

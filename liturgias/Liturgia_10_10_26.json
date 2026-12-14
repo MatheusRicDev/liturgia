@@ -1,0 +1,165 @@
+{
+  "itens": [
+    {
+      "tipo": "capa",
+      "titulo": "Culto de Celebração",
+      "igreja": "Primeira Igreja Batista No Parque Meia Lua",
+      "frase": "ADORAMOS A DEUS PORQUE ELE ABENÇOA A TODOS QUE CREEM IGUALMENTE EM CRISTO."
+    },
+    {
+      "tipo": "leitura",
+      "rotulo": "CONVOCAÇÃO SOLENE",
+      "titulo": "LEITURA CONGREGACIONAL",
+      "referencia": "Gálatas 3:23-29",
+      "subtitulo": ""
+    },
+    {
+      "tipo": "leitura_biblica",
+      "livro_cap": "Gálatas 3",
+      "versao": "ARA",
+      "versiculos": [
+        {
+          "n": 23,
+          "texto": "Mas, antes que viesse a fé, estávamos sob a tutela da lei e nela encerrados, para essa fé que, de futuro, haveria de revelar-se."
+        },
+        {
+          "n": 24,
+          "texto": "De maneira que a lei nos serviu de aio para nos conduzir a Cristo, a fim de que fôssemos justificados por fé."
+        },
+        {
+          "n": 25,
+          "texto": "Mas, tendo vindo a fé, já não permanecemos subordinados ao aio."
+        },
+        {
+          "n": 26,
+          "texto": "Pois todos vós sois filhos de Deus mediante a fé em Cristo Jesus;"
+        },
+        {
+          "n": 27,
+          "texto": "porque todos quantos fostes batizados em Cristo de Cristo vos revestistes."
+        },
+        {
+          "n": 28,
+          "texto": "Dessarte, não pode haver judeu nem grego; nem escravo nem liberto; nem homem nem mulher; porque todos vós sois um em Cristo Jesus."
+        },
+        {
+          "n": 29,
+          "texto": "E, se sois de Cristo, também sois descendentes de Abraão e herdeiros segundo a promessa."
+        }
+      ],
+      "livro_id": 48,
+      "capitulo": 3,
+      "versiculo_inicio": 23,
+      "versiculo_fim": 29
+    },
+    {
+      "tipo": "convocacao"
+    },
+    {
+      "tipo": "louvor",
+      "arquivo": "louvores/aguardo_o_dia.txt"
+    },
+    {
+      "tipo": "louvor",
+      "arquivo": "louvores/rei_da_gloria.txt",
+      "ordem": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "tipo": "consagracao",
+      "rotulo": "CONSAGRAÇÃO A DEUS",
+      "titulo": "ORAÇÃO DE CONFISSÃO",
+      "texto": [
+        "9 Se confessarmos os nossos pecados, ele é fiel e justo para nos perdoar os pecados e nos purificar de toda injustiça."
+      ],
+      "referencia": "1 João 1:9"
+    },
+    {
+      "tipo": "consagracao",
+      "rotulo": "CONSAGRAÇÃO A DEUS",
+      "titulo": "DEDICAÇÃO DOS DÍZIMOS E OFERTAS",
+      "texto": [
+        "1 Quanto à coleta para os santos, fazei vós também como ordenei às igrejas da Galácia.",
+        "2 No primeiro dia da semana, cada um de vós ponha de parte, em casa, conforme a sua prosperidade, e vá juntando, para que se não façam coletas quando eu for."
+      ],
+      "referencia": "1 Coríntios 16:1-2"
+    },
+    {
+      "tipo": "louvor",
+      "arquivo": "louvores/um grande amigo.txt",
+      "ordem": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        5,
+        6,
+        11,
+        12,
+        13,
+        14,
+        5,
+        6
+      ]
+    },
+    {
+      "tipo": "consagracao",
+      "rotulo": "CLAMOR A DEUS",
+      "titulo": "INTERCESSÃO",
+      "texto": [
+        "16 Confessai, pois, os vossos pecados uns aos outros e orai uns pelos outros, para serdes curados. Muito pode, por sua eficácia, a súplica do justo."
+      ],
+      "referencia": "Tiago 5:16"
+    },
+    {
+      "tipo": "resposta",
+      "rotulo": "RESPOSTA DE DEUS",
+      "titulo": "",
+      "passagem": "Mateus 20:1-16",
+      "pregador": "Pr.Patrick McClure"
+    },
+    {
+      "tipo": "louvor",
+      "arquivo": "louvores/reina.txt",
+      "ordem": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "tipo": "avisos"
+    },
+    {
+      "tipo": "agenda",
+      "imagens": []
+    },
+    {
+      "tipo": "bencao",
+      "rotulo": "BENÇÃO",
+      "texto": "A graça do Senhor Jesus Cristo, e o amor de Deus, e a comunhão do Espírito Santo sejam com todos vós.",
+      "referencia": "2 Coríntios 13:13"
+    }
+  ]
+}

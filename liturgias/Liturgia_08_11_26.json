@@ -1,0 +1,185 @@
+{
+  "itens": [
+    {
+      "tipo": "capa",
+      "titulo": "Culto de Celebração",
+      "igreja": "Primeira Igreja Batista No Parque Meia Lua",
+      "frase": "ADORAMOS A DEUS POIS ELE NOS EXORTA A ESTARMOS PREPARADOS PARA O RETORNO DE CRISTO."
+    },
+    {
+      "tipo": "leitura",
+      "rotulo": "CONVOCAÇÃO SOLENE",
+      "titulo": "LEITURA CONGREGACIONAL",
+      "referencia": "Salmo 149",
+      "subtitulo": ""
+    },
+    {
+      "tipo": "leitura_biblica",
+      "livro_cap": "Salmos 149",
+      "versao": "ARA",
+      "versiculos": [
+        {
+          "n": 1,
+          "texto": "Aleluia! Cantai ao SENHOR um novo cântico e o seu louvor, na assembleia dos santos."
+        },
+        {
+          "n": 2,
+          "texto": "Regozije-se Israel no seu Criador, exultem no seu Rei os filhos de Sião."
+        },
+        {
+          "n": 3,
+          "texto": "Louvem-lhe o nome com flauta; cantem-lhe salmos com adufe e harpa."
+        },
+        {
+          "n": 4,
+          "texto": "Porque o SENHOR se agrada do seu povo e de salvação adorna os humildes."
+        },
+        {
+          "n": 5,
+          "texto": "Exultem de glória os santos, no seu leito cantem de júbilo."
+        },
+        {
+          "n": 6,
+          "texto": "Nos seus lábios estejam os altos louvores de Deus, nas suas mãos, espada de dois gumes,"
+        },
+        {
+          "n": 7,
+          "texto": "para exercer vingança entre as nações e castigo sobre os povos;"
+        },
+        {
+          "n": 8,
+          "texto": "para meter os seus reis em cadeias e os seus nobres, em grilhões de ferro;"
+        },
+        {
+          "n": 9,
+          "texto": "para executar contra eles a sentença escrita, o que será honra para todos os seus santos. Aleluia!"
+        }
+      ],
+      "livro_id": 19,
+      "capitulo": 149,
+      "versiculo_inicio": 1,
+      "versiculo_fim": 9
+    },
+    {
+      "tipo": "convocacao"
+    },
+    {
+      "tipo": "louvor",
+      "arquivo": "louvores/buscaremos.txt",
+      "ordem": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        1,
+        2,
+        3,
+        7,
+        5,
+        6
+      ]
+    },
+    {
+      "tipo": "louvor",
+      "arquivo": "louvores/filho_de_deus.txt",
+      "ordem": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        3,
+        4,
+        5,
+        6,
+        5,
+        6
+      ]
+    },
+    {
+      "tipo": "consagracao",
+      "rotulo": "CONSAGRAÇÃO A DEUS",
+      "titulo": "ORAÇÃO DE CONFISSÃO",
+      "texto": [
+        "9 Se confessarmos os nossos pecados, ele é fiel e justo para nos perdoar os pecados e nos purificar de toda injustiça."
+      ],
+      "referencia": "1 João 1:9"
+    },
+    {
+      "tipo": "consagracao",
+      "rotulo": "CONSAGRAÇÃO A DEUS",
+      "titulo": "DEDICAÇÃO DOS DÍZIMOS E OFERTAS",
+      "texto": [
+        "1 Quanto à coleta para os santos, fazei vós também como ordenei às igrejas da Galácia.",
+        "2 No primeiro dia da semana, cada um de vós ponha de parte, em casa, conforme a sua prosperidade, e vá juntando, para que se não façam coletas quando eu for."
+      ],
+      "referencia": "1 Coríntios 16:1-2"
+    },
+    {
+      "tipo": "louvor",
+      "arquivo": "louvores/quão_grande_és_tu.txt",
+      "ordem": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        3,
+        6,
+        7,
+        3,
+        8,
+        9,
+        3
+      ]
+    },
+    {
+      "tipo": "consagracao",
+      "rotulo": "CLAMOR A DEUS",
+      "titulo": "INTERCESSÃO",
+      "texto": [
+        "16 Confessai, pois, os vossos pecados uns aos outros e orai uns pelos outros, para serdes curados. Muito pode, por sua eficácia, a súplica do justo."
+      ],
+      "referencia": "Tiago 5:16"
+    },
+    {
+      "tipo": "resposta",
+      "rotulo": "RESPOSTA DE DEUS",
+      "titulo": "",
+      "passagem": "",
+      "pregador": "Pr.Vinicius Lima"
+    },
+    {
+      "tipo": "louvor",
+      "arquivo": "louvores/ate_te_ver.txt",
+      "ordem": [
+        1,
+        2,
+        3,
+        2,
+        4,
+        5,
+        2,
+        4,
+        6,
+        4
+      ]
+    },
+    {
+      "tipo": "avisos"
+    },
+    {
+      "tipo": "agenda",
+      "imagens": []
+    },
+    {
+      "tipo": "bencao",
+      "rotulo": "BENÇÃO",
+      "texto": "A graça do Senhor Jesus Cristo, e o amor de Deus, e a comunhão do Espírito Santo sejam com todos vós.",
+      "referencia": "2 Coríntios 13:13"
+    }
+  ]
+}
