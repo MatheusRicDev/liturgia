@@ -476,9 +476,7 @@ class Handler(BaseHTTPRequestHandler):
                 return
 
             d = json.loads(self._corpo().decode("utf-8") or "{}")
-            if rota == "/api/louvor":
-                self._json({"arquivo": salvar_louvor(d)})
-            elif rota == "/api/modelo/indices":
+            if rota == "/api/modelo/indices":
                 m = modelo_atual()
                 if not os.path.exists(m):
                     raise ValueError("Envie o modelo_liturgia.pptx primeiro.")

@@ -1679,12 +1679,9 @@ function editorLouvor(it, box) {
   sel.addEventListener("change", () => { it.arquivo = sel.value; it.ordem = []; mudou(); renderEditor(); });
 
   const L = BIB[it.arquivo];
-  box.append(el("div", { class: "campo" }, el("label", {}, "Louvor"),
-    el("div", { class: "linha" }, el("div", { style: "flex:1;min-width:220px" }, sel),
-      el("button", { type: "button", onclick: () => modalLouvor(null, it) }, "+ Novo louvor"),
-      L ? el("button", { type: "button", onclick: () => modalLouvor(L, it) }, "Editar letra") : null)));
+  box.append(el("div", { class: "campo" }, el("label", {}, "Louvor"), sel));
 
-  if (!L) { box.append(el("p", { class: "dica" }, "Escolha um louvor da lista ou cadastre um novo colando a letra.")); return; }
+  if (!L) { box.append(el("p", { class: "dica" }, "Escolha um louvor da lista acima.")); return; }
 
   const campoOrdem = el("input", { type: "text", placeholder: "Ex.: 1, 2, 3, 2, 4  (vazio = todas em sequência)" });
   campoOrdem.value = (it.ordem || []).join(", ");
@@ -1726,30 +1723,6 @@ function editorLouvor(it, box) {
   box.append(el("hr"), el("div", { class: "grade2" },
     campo(it, "titulo", "Título no slide de abertura (opcional)", { placeholder: L.titulo }),
     campo(it, "autor", "Autor / fonte (opcional)", { placeholder: L.autor })));
-}
-
-function modalLouvor(L, itAtual) {
-  const titulo = el("input", { type: "text" });
-  const autor = el("input", { type: "text" });
-  const letra = el("textarea", { rows: 12, placeholder: "Cole a letra aqui.\nSepare as estrofes com uma linha em branco." });
-  const aviso = el("div", { class: "dica" });
-  if (L) { titulo.value = L.titulo; autor.value = L.autor; letra.value = L.estrofes.map(e => e.join("\n")).join("\n\n"); }
-  const conteudo = el("div", {},
-    el("div", { class: "grade2" },
-      el("div", { class: "campo" }, el("label", {}, "Título do louvor"), titulo),
-      el("div", { class: "campo" }, el("label", {}, "Autor / fonte"), autor)),
-    el("div", { class: "campo" }, el("label", {}, "Letra (estrofes separadas por linha em branco)"), letra), aviso);
-  abrirModal(L ? "Editar louvor" : "Novo louvor", conteudo, [
-    { texto: "Cancelar", acao: fecharModal },
-    { texto: "Salvar louvor", primario: true, acao: async () => {
-        const r = await api("/api/louvor", { titulo: titulo.value, autor: autor.value, letra: letra.value, arquivo: L ? L.arquivo : "" });
-        if (r.erro) { aviso.className = "dica erro"; aviso.textContent = r.erro; return; }
-        await carregarBiblioteca();
-        if (itAtual && (!L || itAtual.arquivo === L.arquivo)) { itAtual.arquivo = r.arquivo; if (!L) itAtual.ordem = []; }
-        fecharModal(); mudou(); renderEditor(); toast("Louvor salvo.");
-    } },
-  ]);
-  titulo.focus();
 }
 
 /* ---- Agenda ---- */
