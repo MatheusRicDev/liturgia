@@ -931,7 +931,12 @@ const TIPOS = {
   bencao:          { rotulo: "Bênção",                       icone: "bencao",   cor: "#d946ef", desc: "Slide final de bênção apostólica." },
 };
 
-let S = { nome: "", itens: [], sel: 0 };
+let S = { nome: "", modelo: "padrao", itens: [], sel: 0 };
+let MODELOS_INFO = [
+  { id: "padrao", nome: "Culto Padrão", arquivo: "modelo_liturgia.pptx", ok: true },
+  { id: "ceia", nome: "Culto de Ceia", arquivo: "modelo_ceia.pptx", ok: false },
+];
+let RECEM_MOVIDO = -1;
 let BIB = {};
 let LISTA_BIB = [];
 let BIBLIA_LIVROS = null;
@@ -992,10 +997,10 @@ function novoItem(tipo) {
 }
 
 function estadoLimpo() {
-  return { nome: nomePadrao(), sel: 0, itens: [] };
+  return { nome: nomePadrao(), modelo: "padrao", sel: 0, itens: [] };
 }
 
-function estadoPadrao() {
+function estadoPadrao(modelo = "padrao") {
   const confissao = aplicarPadraoConsagracao({ tipo: "consagracao" }, "ORAÇÃO DE CONFISSÃO");
   const dizimos = aplicarPadraoConsagracao({ tipo: "consagracao" }, "DEDICAÇÃO DOS DÍZIMOS E OFERTAS");
   const interc = aplicarPadraoConsagracao({ tipo: "consagracao" }, "INTERCESSÃO");
@@ -1006,7 +1011,7 @@ function estadoPadrao() {
     novoItem("louvor"), interc, novoItem("resposta"),
     novoItem("louvor"), novoItem("avisos"), novoItem("agenda"), novoItem("bencao"),
   ];
-  return { nome: nomePadrao(), sel: 0, itens: garantirIntroducao(garantirConvocacao(itens)) };
+  return { nome: nomePadrao(), modelo, sel: 0, itens: garantirIntroducao(garantirConvocacao(itens)) };
 }
 
 function nomePadrao() {
@@ -1033,6 +1038,7 @@ function parseVersiculos(txt) {
 
 function exportar() {
   return {
+    modelo: S.modelo || "padrao",
     itens: S.itens.map(it => {
       const o = { tipo: it.tipo };
       switch (it.tipo) {
@@ -1186,8 +1192,6 @@ function adicionarBloco(tipo) {
   irParaPasso(2);
 }
 
-let RECEM_MOVIDO = -1;
-
 function renderRoteiro() {
   const view = document.getElementById("view1");
   view.replaceChildren();
@@ -1198,11 +1202,17 @@ function renderRoteiro() {
         el("span", { class: "qt-ico", style: `color:${v.cor}` }, iconeSvg(v.icone, 18)),
         el("span", { class: "qt-nom" }, v.rotulo)));
 
+    const modCeia = MODELOS_INFO.find(m => m.id === "ceia");
     view.append(el("div", { class: "empty-hero" },
       el("h2", {}, "Comece uma nova liturgia"),
-      el("p", {}, "Sua área está limpa. Você pode carregar o roteiro padrão de culto com 1 clique ou escolher o primeiro bloco abaixo."),
+      el("p", {}, "Sua área está limpa. Escolha o modelo de culto (Padrão ou Ceia) para carregar o roteiro pronto, ou adicione os blocos manualmente abaixo."),
       el("div", { class: "empty-actions" },
-        el("button", { type: "button", class: "primario", onclick: () => { const p = estadoPadrao(); aplicarDados(p.nome, p.itens); toast("Roteiro padrão carregado."); } }, iconeSvg("estrela", 15), "Carregar roteiro padrão do culto")),
+        el("button", { type: "button", class: "primario", onclick: () => { const p = estadoPadrao("padrao"); aplicarDados(p.nome, p.itens, "padrao"); toast("Modelo Culto Padrão carregado."); } }, iconeSvg("estrela", 15), "Carregar Culto Padrão"),
+        el("button", { type: "button", class: "secundario", onclick: () => {
+          const p = estadoPadrao("ceia");
+          aplicarDados(p.nome, p.itens, "ceia");
+          toast(modCeia && !modCeia.ok ? "Roteiro de Ceia carregado (adicione modelo_ceia.pptx)." : "Modelo Culto de Ceia carregado.");
+        } }, iconeSvg("oracao", 15), "Carregar Culto de Ceia")),
       el("div", { class: "quick-grid" }, tiles)));
     return;
   }
@@ -1216,15 +1226,33 @@ function renderRoteiro() {
         toast(pendencias[0].msg);
       } }, `! ${pendencias.length} pendência${pendencias.length === 1 ? "" : "s"} (toque para resolver)`);
 
+  const seletorModelo = el("div", { class: "linha", style: "gap:6px" },
+    MODELOS_INFO.map(m => {
+      const ativo = (S.modelo || "padrao") === m.id;
+      return el("button", {
+        type: "button",
+        class: ativo ? "secundario" : "fantasma",
+        style: `min-height:34px;padding:5px 12px;font-size:12.5px;${ativo ? "" : "border:1px solid var(--border)"}`,
+        onclick: () => {
+          S.modelo = m.id;
+          mudou();
+          renderRoteiro();
+          toast(m.ok ? `Modelo alterado para ${m.nome}.` : `Modelo ${m.nome} selecionado (envie ${m.arquivo} em Modelo).`);
+        },
+      }, m.nome + (m.ok ? "" : " (sem .pptx)"));
+    }));
+
   view.append(el("div", { class: "roteiro-header" },
     el("div", { class: "status-pills" },
       el("span", { class: "pill" }, `${S.itens.length} blocos · ${contarSlides()} slides`),
       statusPill),
-    el("button", { type: "button", class: "fantasma", onclick: () => {
-      if (confirm("Substituir a lista atual pelo roteiro padrão do culto?")) {
-        const p = estadoPadrao(); aplicarDados(p.nome, p.itens);
-      }
-    } }, iconeSvg("estrela", 15), "Usar roteiro padrão")));
+    el("div", { class: "linha" },
+      seletorModelo,
+      el("button", { type: "button", class: "fantasma", onclick: () => {
+        if (confirm("Substituir a lista atual pelo roteiro padrão do culto?")) {
+          const p = estadoPadrao(S.modelo || "padrao"); aplicarDados(p.nome, p.itens, p.modelo);
+        }
+      } }, iconeSvg("estrela", 15), "Restaurar roteiro"))));
 
   const grid = el("div", { class: "roteiro-grid" });
   S.itens.forEach((it, i) => {
@@ -1847,29 +1875,47 @@ const ROTULOS_MODELO = {
 };
 
 async function modalModelo() {
-  const info = await api("/api/modelo");
-  if (info.erro) { toast(info.erro); return; }
+  let tipoAtual = S.modelo || "padrao";
+  let estadoModelo = await api("/api/modelo?tipo=" + encodeURIComponent(tipoAtual));
+  if (estadoModelo.erro) { toast(estadoModelo.erro); return; }
 
-  let estadoModelo = info;
+  const tabsEl = el("div", { class: "linha", style: "margin-bottom:12px" });
   const statusEl = el("div", { class: "dica", style: "margin-bottom:12px" });
   const listaEl = el("div", { class: "grade2", style: "margin-top:10px" });
   const avisoEl = el("div", { class: "dica" });
   const inputArq = el("input", { type: "file", accept: ".pptx", style: "display:none" });
   const selects = {};
 
+  const renderTabs = () => {
+    const modelos = estadoModelo.modelos || MODELOS_INFO;
+    MODELOS_INFO = modelos;
+    tabsEl.replaceChildren(...modelos.map(m => el("button", {
+      type: "button",
+      class: tipoAtual === m.id ? "secundario" : "fantasma",
+      style: tipoAtual === m.id ? "min-height:36px;padding:6px 14px" : "min-height:36px;padding:6px 14px;border:1px solid var(--border)",
+      onclick: async () => {
+        tipoAtual = m.id;
+        avisoEl.textContent = "";
+        estadoModelo = await api("/api/modelo?tipo=" + encodeURIComponent(tipoAtual));
+        renderTabs();
+        renderCampos();
+      },
+    }, `${m.nome} (${m.arquivo})`)));
+  };
+
   const renderCampos = () => {
     const slides = estadoModelo.slides || [];
     const indices = estadoModelo.indices || {};
     statusEl.textContent = estadoModelo.modelo_ok
-      ? `Modelo atual: ${slides.length} slides disponíveis. Escolha qual slide do PowerPoint corresponde a cada tipo.`
-      : "Nenhum modelo_liturgia.pptx encontrado no servidor. Envie um arquivo .pptx abaixo.";
+      ? `${estadoModelo.nome} (${estadoModelo.arquivo}): ${slides.length} slides disponíveis.`
+      : `Arquivo ${estadoModelo.arquivo} não encontrado no servidor. Envie o .pptx abaixo ou coloque na pasta do projeto.`;
     listaEl.replaceChildren();
 
     Object.entries(ROTULOS_MODELO).forEach(([chave, rotulo]) => {
       const sel = el("select", { disabled: slides.length ? null : "disabled" },
         slides.length
           ? slides.map(s => el("option", { value: s.indice }, `Slide ${s.numero} — ${s.resumo}`))
-          : [el("option", { value: "" }, "Envie um .pptx primeiro")]);
+          : [el("option", { value: "" }, "Envie o .pptx primeiro")]);
       if (slides.length && indices[chave] !== undefined) {
         sel.value = String(indices[chave]);
       }
@@ -1882,25 +1928,30 @@ async function modalModelo() {
     const f = inputArq.files[0];
     if (!f) return;
     avisoEl.className = "dica";
-    avisoEl.textContent = "Enviando novo modelo…";
+    avisoEl.textContent = `Enviando ${estadoModelo.arquivo}…`;
     try {
-      const r = await fetch("/api/modelo/arquivo", { method: "POST", body: f });
+      const r = await fetch("/api/modelo/arquivo?tipo=" + encodeURIComponent(tipoAtual), { method: "POST", body: f });
       const d = await r.json();
       if (!r.ok || d.erro) {
         avisoEl.className = "dica erro";
         avisoEl.textContent = d.erro || "Erro ao enviar modelo.";
         return;
       }
-      estadoModelo = {
+      estadoModelo = Object.assign(estadoModelo, {
         modelo_ok: true,
         slides: d.slides,
         indices: d.indices,
-        padrao: estadoModelo.padrao,
-      };
+      });
+      if (estadoModelo.modelos) {
+        const itemM = estadoModelo.modelos.find(x => x.id === tipoAtual);
+        if (itemM) itemM.ok = true;
+      }
       document.getElementById("banner").style.display = "none";
+      renderTabs();
       renderCampos();
+      renderRoteiro();
       avisoEl.className = "dica msg-ok";
-      avisoEl.textContent = `Modelo atualizado (${d.total_slides} slides)! Confira o mapeamento abaixo e clique em Salvar.`;
+      avisoEl.textContent = `Modelo ${estadoModelo.arquivo} atualizado (${d.total_slides} slides)!`;
     } catch (e) {
       avisoEl.className = "dica erro";
       avisoEl.textContent = "Falha ao enviar o arquivo .pptx.";
@@ -1909,12 +1960,14 @@ async function modalModelo() {
     }
   });
 
+  renderTabs();
   renderCampos();
 
   const conteudo = el("div", {},
+    tabsEl,
     statusEl,
     el("div", { class: "linha", style: "margin-bottom:10px" },
-      el("button", { type: "button", class: "secundario", onclick: () => inputArq.click() }, iconeSvg("upload", 15), "Trocar modelo (.pptx)"),
+      el("button", { type: "button", class: "secundario", onclick: () => inputArq.click() }, iconeSvg("upload", 15), "Enviar / Trocar (.pptx)"),
       el("button", { type: "button", class: "fantasma", onclick: () => {
         const padrao = estadoModelo.padrao || {};
         Object.entries(selects).forEach(([k, sel]) => {
@@ -1928,14 +1981,14 @@ async function modalModelo() {
     listaEl,
     avisoEl);
 
-  abrirModal("Configurar Modelo (.pptx)", conteudo, [
+  abrirModal("Configurar Modelos (.pptx)", conteudo, [
     { texto: "Cancelar", acao: fecharModal },
     { texto: "Salvar mapeamento", primario: true, acao: async () => {
         const novos = {};
         for (const [k, sel] of Object.entries(selects)) {
           novos[k] = parseInt(sel.value, 10);
         }
-        const r = await api("/api/modelo/indices", { indices: novos });
+        const r = await api("/api/modelo/indices", { tipo: tipoAtual, indices: novos });
         if (r.erro) {
           avisoEl.className = "dica erro";
           avisoEl.textContent = r.erro;
@@ -2015,7 +2068,7 @@ function baixarBase64Pptx(b64, nomeArquivo) {
 async function executarGeracao(sobrescrever) {
   const btn = document.getElementById("btnGerarDock");
   if (btn) { btn.disabled = true; btn.textContent = "Gerando…"; }
-  const r = await api("/api/gerar", { nome: S.nome, dados: exportar(), sobrescrever: !!sobrescrever });
+  const r = await api("/api/gerar", { nome: S.nome, modelo: S.modelo || "padrao", dados: exportar(), sobrescrever: !!sobrescrever });
   if (btn) { btn.disabled = false; btn.replaceChildren(iconeSvg("gerar", 15), "Gerar .pptx"); }
 
   if (r.existe) {
@@ -2043,8 +2096,8 @@ async function atualizarListaJsons(lista) {
   sel.replaceChildren(el("option", { value: "" }, "Abrir salva…"), ...e.jsons.map(n => el("option", { value: n }, n)));
 }
 
-function aplicarDados(nome, itens) {
-  S = { nome, itens, sel: 0 };
+function aplicarDados(nome, itens, modelo = "padrao") {
+  S = { nome, modelo: modelo || "padrao", itens, sel: 0 };
   document.getElementById("nome").value = nome;
   salvarNoCookie(S);
   atualizarContagem();
@@ -2068,6 +2121,7 @@ async function iniciar() {
   document.getElementById("step2Btn").addEventListener("click", () => irParaPasso(2));
 
   const estado = await api("/api/estado");
+  if (Array.isArray(estado.modelos)) MODELOS_INFO = estado.modelos;
   LISTA_BIB = estado.louvores; BIB = {}; LISTA_BIB.forEach(L => BIB[L.arquivo] = L);
   await atualizarListaJsons(estado.jsons);
   if (!estado.modelo_ok) {
@@ -2089,6 +2143,7 @@ async function iniciar() {
     }));
     S = {
       nome: salvoCookie.nome || nomePadrao(),
+      modelo: salvoCookie.modelo || "padrao",
       itens: itensCookie,
       sel: Math.min(salvoCookie.sel || 0, itensCookie.length - 1),
     };
@@ -2114,7 +2169,7 @@ async function iniciar() {
     const r = await api("/api/json?nome=" + encodeURIComponent(e.target.value));
     e.target.value = "";
     if (r.erro) { toast(r.erro); return; }
-    aplicarDados(r.nome, importar(r.dados));
+    aplicarDados(r.nome, importar(r.dados), (r.dados && r.dados.modelo) || "padrao");
     toast("Liturgia aberta.");
   });
   document.getElementById("btnSalvar").addEventListener("click", async () => {

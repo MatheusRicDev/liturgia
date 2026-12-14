@@ -46,6 +46,19 @@ PASTA_LOUVORES_ESCRITA = os.path.join(DATA_DIR, "louvores")
 PASTA_LITURGIAS_ESCRITA = os.path.join(DATA_DIR, "liturgias")
 PASTA_IMAGENS_ESCRITA = os.path.join(DATA_DIR, "agenda_imagens")
 
+MODELOS_DEF = {
+    "padrao": {
+        "nome": "Culto Padrão",
+        "arquivo": "modelo_liturgia.pptx",
+        "indices": "modelo_indices.json",
+    },
+    "ceia": {
+        "nome": "Culto de Ceia",
+        "arquivo": "modelo_ceia.pptx",
+        "indices": "modelo_ceia_indices.json",
+    },
+}
+
 MODELO = os.path.join(APP_DIR, "modelo_liturgia.pptx")
 MODELO_ESCRITA = os.path.join(DATA_DIR, "modelo_liturgia.pptx")
 INDICES_ESCRITA = os.path.join(DATA_DIR, "modelo_indices.json")
@@ -68,23 +81,38 @@ for _p in (PASTA_LOUVORES_ESCRITA, PASTA_LITURGIAS_ESCRITA, PASTA_IMAGENS_ESCRIT
     os.makedirs(_p, exist_ok=True)
 
 
-def modelo_atual():
-    if os.path.isfile(MODELO_ESCRITA):
-        return MODELO_ESCRITA
-    return MODELO
+def _tipo_modelo(tipo):
+    return tipo if tipo in MODELOS_DEF else "padrao"
 
 
-def indices_atuais():
-    m = modelo_atual()
-    if os.path.isfile(INDICES_ESCRITA):
-        salvos = ler_json(INDICES_ESCRITA)
-        if isinstance(salvos, dict):
-            base = dict(gl.INDICES_MODELO)
-            for k in base:
-                if k in salvos and isinstance(salvos[k], int) and salvos[k] >= 0:
-                    base[k] = salvos[k]
-            return base
+def modelo_atual(tipo="padrao"):
+    info = MODELOS_DEF[_tipo_modelo(tipo)]
+    escrita = os.path.join(DATA_DIR, info["arquivo"])
+    if os.path.isfile(escrita):
+        return escrita
+    return os.path.join(APP_DIR, info["arquivo"])
+
+
+def indices_atuais(tipo="padrao"):
+    info = MODELOS_DEF[_tipo_modelo(tipo)]
+    m = modelo_atual(tipo)
+    for caminho in (os.path.join(DATA_DIR, info["indices"]), os.path.join(APP_DIR, info["indices"])):
+        if os.path.isfile(caminho):
+            salvos = ler_json(caminho)
+            if isinstance(salvos, dict):
+                base = dict(gl.INDICES_MODELO)
+                for k in base:
+                    if k in salvos and isinstance(salvos[k], int) and salvos[k] >= 0:
+                        base[k] = salvos[k]
+                return base
     return gl.carregar_indices_modelo(m)
+
+
+def status_modelos():
+    return [
+        {"id": k, "nome": v["nome"], "arquivo": v["arquivo"], "ok": os.path.isfile(modelo_atual(k))}
+        for k, v in MODELOS_DEF.items()
+    ]
 
 
 # ----------------------------------------------------------------------------
@@ -253,19 +281,21 @@ def _resolver_louvores_dados(dados):
 
 def gerar_liturgia(d):
     nome = nome_seguro(d.get("nome"))
+    tipo_modelo = _tipo_modelo(d.get("modelo") or (d.get("dados") or {}).get("modelo"))
     dados = _resolver_louvores_dados(d.get("dados") or {})
     saida = os.path.join(PASTA_LITURGIAS_ESCRITA, nome + ".pptx")
-    modelo = modelo_atual()
+    modelo = modelo_atual(tipo_modelo)
 
     if not EM_VERCEL and os.path.exists(saida) and not d.get("sobrescrever"):
         return {"ok": False, "existe": True, "nome": nome}
     if not os.path.exists(modelo):
-        return {"ok": False, "erro": "Não encontrei o modelo_liturgia.pptx no servidor."}
+        arq_esp = MODELOS_DEF[tipo_modelo]["arquivo"]
+        return {"ok": False, "erro": f"Não encontrei o arquivo {arq_esp} no servidor. Adicione-o ou envie em “Modelo”."}
 
     gravar_json(nome, d.get("dados") or {})
     buf = BytesIO()
     try:
-        total = gl.gerar_de_dados(modelo, dados, buf, APP_DIR, indices=indices_atuais())
+        total = gl.gerar_de_dados(modelo, dados, buf, APP_DIR, indices=indices_atuais(tipo_modelo))
         conteudo_pptx = buf.getvalue()
         with open(saida, "wb") as f:
             f.write(conteudo_pptx)
@@ -286,9 +316,10 @@ def gerar_liturgia(d):
     }
 
 
-def salvar_modelo_pptx(conteudo):
+def salvar_modelo_pptx(conteudo, tipo="padrao"):
     from pptx import Presentation
 
+    tipo = _tipo_modelo(tipo)
     if not conteudo:
         raise ValueError("Envie um arquivo .pptx válido.")
     try:
@@ -297,13 +328,15 @@ def salvar_modelo_pptx(conteudo):
         raise ValueError("O arquivo enviado não é um PowerPoint (.pptx) válido.")
     if len(prs.slides) < 1:
         raise ValueError("O modelo precisa ter pelo menos 1 slide.")
-    with open(MODELO_ESCRITA, "wb") as f:
+    destino = os.path.join(DATA_DIR, MODELOS_DEF[tipo]["arquivo"])
+    with open(destino, "wb") as f:
         f.write(conteudo)
     return {
         "ok": True,
+        "tipo": tipo,
         "total_slides": len(prs.slides),
-        "slides": gl.inspecionar_modelo(MODELO_ESCRITA),
-        "indices": indices_atuais(),
+        "slides": gl.inspecionar_modelo(destino),
+        "indices": indices_atuais(tipo),
     }
 
 
@@ -394,15 +427,21 @@ class Handler(BaseHTTPRequestHandler):
         elif rota == "/api/estado":
             self._json({
                 "louvores": listar_louvores(),
-                "modelo_ok": os.path.exists(modelo_atual()),
+                "modelo_ok": os.path.exists(modelo_atual("padrao")),
+                "modelos": status_modelos(),
                 "jsons": listar_jsons(),
             })
         elif rota == "/api/modelo":
-            m = modelo_atual()
+            tipo = _tipo_modelo((q.get("tipo") or ["padrao"])[0])
+            m = modelo_atual(tipo)
             modelo_ok = os.path.exists(m)
             self._json({
+                "tipo": tipo,
+                "nome": MODELOS_DEF[tipo]["nome"],
+                "arquivo": MODELOS_DEF[tipo]["arquivo"],
                 "modelo_ok": modelo_ok,
-                "indices": indices_atuais(),
+                "modelos": status_modelos(),
+                "indices": indices_atuais(tipo),
                 "padrao": gl.INDICES_MODELO,
                 "slides": gl.inspecionar_modelo(m) if modelo_ok else [],
             })
@@ -472,14 +511,16 @@ class Handler(BaseHTTPRequestHandler):
                 self._json({"arquivo": salvar_imagem(nome, self._corpo())})
                 return
             if rota == "/api/modelo/arquivo":
-                self._json(salvar_modelo_pptx(self._corpo()))
+                tipo = _tipo_modelo((q.get("tipo") or ["padrao"])[0])
+                self._json(salvar_modelo_pptx(self._corpo(), tipo))
                 return
 
             d = json.loads(self._corpo().decode("utf-8") or "{}")
             if rota == "/api/modelo/indices":
-                m = modelo_atual()
+                tipo = _tipo_modelo(d.get("tipo"))
+                m = modelo_atual(tipo)
                 if not os.path.exists(m):
-                    raise ValueError("Envie o modelo_liturgia.pptx primeiro.")
+                    raise ValueError(f"Envie o arquivo {MODELOS_DEF[tipo]['arquivo']} primeiro.")
                 slides = gl.inspecionar_modelo(m)
                 max_idx = len(slides) - 1
                 novos = d.get("indices") or {}
@@ -492,9 +533,10 @@ class Handler(BaseHTTPRequestHandler):
                     if not (0 <= val <= max_idx):
                         raise ValueError(f"O slide selecionado para {k} não existe no modelo (1–{len(slides)}).")
                     validados[k] = val
-                with open(INDICES_ESCRITA, "w", encoding="utf-8") as f:
+                destino_ind = os.path.join(DATA_DIR, MODELOS_DEF[tipo]["indices"])
+                with open(destino_ind, "w", encoding="utf-8") as f:
                     json.dump(validados, f, ensure_ascii=False, indent=2)
-                self._json({"ok": True, "indices": validados})
+                self._json({"ok": True, "tipo": tipo, "indices": validados})
             elif rota == "/api/salvar_json":
                 nome = nome_seguro(d.get("nome"))
                 gravar_json(nome, d.get("dados") or {})
