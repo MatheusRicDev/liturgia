@@ -1126,6 +1126,7 @@ function garantirConvocacao(itens) {
 function el(tag, attrs, ...filhos) {
   const e = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
     if (k === "class") e.className = v;
     else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
     else e.setAttribute(k, v);
@@ -1642,9 +1643,9 @@ function renderEditor() {
   }
 
   card.append(el("div", { class: "editor-nav" },
-    el("button", { type: "button", class: "fantasma", disabled: S.sel === 0 ? "disabled" : null, onclick: () => { S.sel = Math.max(0, S.sel - 1); renderEditor(); } }, "← Anterior"),
+    el("button", { type: "button", class: "fantasma", disabled: S.sel === 0 ? "disabled" : null, onclick: () => { S.sel = Math.max(0, S.sel - 1); renderEditor(); window.scrollTo({ top: 0, behavior: "smooth" }); } }, "← Anterior"),
     S.sel < S.itens.length - 1
-      ? el("button", { type: "button", class: "secundario", onclick: () => { S.sel = Math.min(S.itens.length - 1, S.sel + 1); renderEditor(); } }, "Próximo →")
+      ? el("button", { type: "button", class: "secundario", onclick: () => { S.sel = Math.min(S.itens.length - 1, S.sel + 1); renderEditor(); window.scrollTo({ top: 0, behavior: "smooth" }); } }, "Próximo →")
       : el("button", { type: "button", class: "primario", onclick: () => tentarGerar() }, iconeSvg("gerar", 15), "Gerar .pptx")));
 
   view.append(card);

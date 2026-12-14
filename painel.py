@@ -524,7 +524,7 @@ class Handler(BaseHTTPRequestHandler):
                 slides = gl.inspecionar_modelo(m)
                 max_idx = len(slides) - 1
                 novos = d.get("indices") or {}
-                validados = {}
+                validados = dict(indices_atuais(tipo))
                 for k in gl.INDICES_MODELO:
                     try:
                         val = int(novos.get(k))
