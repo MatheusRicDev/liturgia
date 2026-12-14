@@ -918,6 +918,7 @@ function lerDoCookie() {
 /* Dados básicos                                                       */
 /* ------------------------------------------------------------------ */
 const TIPOS = {
+  introducao:      { rotulo: "Introdução",                   icone: "estrela",  cor: "#06b6d4", desc: "Slide padrão de introdução exibido antes da capa." },
   capa:            { rotulo: "Capa",                         icone: "capa",     cor: "#3b82f6", desc: "Slide inicial de boas-vindas do culto." },
   leitura:         { rotulo: "Leitura congregacional",       icone: "leitura",  cor: "#8b5cf6", desc: "Título e referência da leitura inicial." },
   leitura_biblica: { rotulo: "Leitura bíblica (versículos)", icone: "biblia",   cor: "#6366f1", desc: "Gera 1 slide centralizado para cada versículo." },
@@ -976,6 +977,7 @@ function aplicarPadraoConsagracao(it, chave) {
 
 function novoItem(tipo) {
   switch (tipo) {
+    case "introducao":      return { tipo };
     case "capa":            return { tipo, titulo: "Culto de Celebração", igreja: "Primeira Igreja Batista No Parque Meia Lua", frase: "" };
     case "leitura":         return { tipo, rotulo: "CONVOCAÇÃO SOLENE", titulo: "LEITURA CONGREGACIONAL", referencia: "", subtitulo: "" };
     case "leitura_biblica": return { tipo, livro_cap: "", versao: "ARA", versTexto: "", livro_id: null, capitulo: null, versiculo_inicio: null, versiculo_fim: null };
@@ -998,13 +1000,13 @@ function estadoPadrao() {
   const dizimos = aplicarPadraoConsagracao({ tipo: "consagracao" }, "DEDICAÇÃO DOS DÍZIMOS E OFERTAS");
   const interc = aplicarPadraoConsagracao({ tipo: "consagracao" }, "INTERCESSÃO");
   const itens = [
-    novoItem("capa"), novoItem("leitura"), novoItem("leitura_biblica"),
+    novoItem("introducao"), novoItem("capa"), novoItem("leitura"), novoItem("leitura_biblica"),
     novoItem("convocacao"), novoItem("louvor"), novoItem("louvor"),
     confissao, dizimos,
     novoItem("louvor"), interc, novoItem("resposta"),
     novoItem("louvor"), novoItem("avisos"), novoItem("agenda"), novoItem("bencao"),
   ];
-  return { nome: nomePadrao(), sel: 0, itens: garantirConvocacao(itens) };
+  return { nome: nomePadrao(), sel: 0, itens: garantirIntroducao(garantirConvocacao(itens)) };
 }
 
 function nomePadrao() {
@@ -1034,6 +1036,7 @@ function exportar() {
     itens: S.itens.map(it => {
       const o = { tipo: it.tipo };
       switch (it.tipo) {
+        case "introducao": break;
         case "capa":            Object.assign(o, { titulo: it.titulo, igreja: it.igreja, frase: it.frase }); break;
         case "leitura":         Object.assign(o, { rotulo: it.rotulo, titulo: it.titulo, referencia: it.referencia, subtitulo: it.subtitulo }); break;
         case "leitura_biblica": Object.assign(o, { livro_cap: it.livro_cap, versao: it.versao, versiculos: parseVersiculos(it.versTexto), livro_id: it.livro_id, capitulo: it.capitulo, versiculo_inicio: it.versiculo_inicio, versiculo_fim: it.versiculo_fim }); break;
@@ -1076,6 +1079,12 @@ function importar(dados) {
     if (d.tipo === "agenda") it.imagens = d.imagens || [];
     return it;
   });
+}
+
+function garantirIntroducao(itens) {
+  if (!itens.length || itens.some(it => it.tipo === "introducao")) return itens;
+  itens.unshift(novoItem("introducao"));
+  return itens;
 }
 
 function garantirConvocacao(itens) {
@@ -1151,6 +1160,7 @@ function itemPendente(it) {
 
 function resumo(it) {
   switch (it.tipo) {
+    case "introducao": return "Slide padrão de introdução";
     case "capa":    return it.titulo || "";
     case "leitura": return it.referencia || it.titulo || "";
     case "leitura_biblica": {
@@ -1536,6 +1546,9 @@ function renderEditor() {
     el("button", { type: "button", class: "fantasma", onclick: () => irParaPasso(1) }, "Ver roteiro")));
 
   switch (it.tipo) {
+    case "introducao":
+      card.append(el("p", { class: "dica" }, "Slide padrão de introdução conforme o modelo. Ele aparece antes da capa e não precisa preencher nada."));
+      break;
     case "capa":
       card.append(campo(it, "titulo", "Título"), campo(it, "igreja", "Nome da igreja"),
         campo(it, "frase", "Frase de abertura", { multi: true, linhas: 3, dica: "Sempre será convertida para MAIÚSCULAS e ajustada para não encostar na imagem do slide." }));
@@ -2065,7 +2078,7 @@ async function iniciar() {
 
   const salvoCookie = lerDoCookie();
   if (salvoCookie && Array.isArray(salvoCookie.itens) && salvoCookie.itens.length) {
-    const itensCookie = salvoCookie.itens.map(it => {
+    const itensCookie = garantirIntroducao(salvoCookie.itens.map(it => {
       if (it.tipo === "consagracao") {
         const chave = (it.titulo || "").trim().toUpperCase();
         if (!(it.texto || "").trim() && !it.referencia && PADROES_CONSAGRACAO[chave]) {
@@ -2073,7 +2086,7 @@ async function iniciar() {
         }
       }
       return it;
-    });
+    }));
     S = {
       nome: salvoCookie.nome || nomePadrao(),
       itens: itensCookie,
