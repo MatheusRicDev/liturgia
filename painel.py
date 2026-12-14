@@ -24,7 +24,6 @@ import os
 import re
 import sys
 import tempfile
-import unicodedata
 from functools import lru_cache
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from io import BytesIO
@@ -40,11 +39,9 @@ DATA_DIR = os.path.join(tempfile.gettempdir(), "liturgia_data") if EM_VERCEL els
 
 PASTA_LOUVORES = os.path.join(APP_DIR, "louvores")
 PASTA_LITURGIAS = os.path.join(APP_DIR, "liturgias")
-PASTA_IMAGENS = os.path.join(APP_DIR, "agenda_imagens")
 
 PASTA_LOUVORES_ESCRITA = os.path.join(DATA_DIR, "louvores")
 PASTA_LITURGIAS_ESCRITA = os.path.join(DATA_DIR, "liturgias")
-PASTA_IMAGENS_ESCRITA = os.path.join(DATA_DIR, "agenda_imagens")
 
 MODELOS_DEF = {
     "padrao": {
@@ -59,11 +56,7 @@ MODELOS_DEF = {
     },
 }
 
-MODELO = os.path.join(APP_DIR, "modelo_liturgia.pptx")
-MODELO_ESCRITA = os.path.join(DATA_DIR, "modelo_liturgia.pptx")
-INDICES_ESCRITA = os.path.join(DATA_DIR, "modelo_indices.json")
 HTML = os.path.join(APP_DIR, "painel.html")
-RASCUNHO = os.path.join(PASTA_LITURGIAS_ESCRITA, "_rascunho.json")
 ARQUIVO_BIBLIA = os.path.join(APP_DIR, "biblia_ara.json")
 NOMES_BIBLICOS = (
     "Gênesis", "Êxodo", "Levítico", "Números", "Deuteronômio", "Josué", "Juízes", "Rute",
@@ -77,7 +70,7 @@ NOMES_BIBLICOS = (
     "1 João", "2 João", "3 João", "Judas", "Apocalipse",
 )
 
-for _p in (PASTA_LOUVORES_ESCRITA, PASTA_LITURGIAS_ESCRITA, PASTA_IMAGENS_ESCRITA):
+for _p in (PASTA_LOUVORES_ESCRITA, PASTA_LITURGIAS_ESCRITA):
     os.makedirs(_p, exist_ok=True)
 
 
@@ -118,11 +111,6 @@ def status_modelos():
 # ----------------------------------------------------------------------------
 # Utilidades
 # ----------------------------------------------------------------------------
-def slug(texto):
-    s = unicodedata.normalize("NFD", texto).encode("ascii", "ignore").decode().lower()
-    return re.sub(r"[^a-z0-9]+", "_", s).strip("_") or "louvor"
-
-
 def nome_seguro(nome):
     """Tira caracteres que o Windows não aceita em nome de arquivo."""
     nome = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "", nome or "").strip().strip(".")
@@ -206,41 +194,6 @@ def listar_louvores():
     itens = list(por_arquivo.values())
     itens.sort(key=lambda x: x["titulo"].lower())
     return itens
-
-
-def salvar_louvor(d):
-    titulo = (d.get("titulo") or "").strip()
-    if not titulo:
-        raise ValueError("Informe o título do louvor.")
-    autor = (d.get("autor") or "").strip()
-    letra = (d.get("letra") or "").replace("\r\n", "\n").strip()
-    estrofes = [
-        [l.strip() for l in bloco.split("\n") if l.strip()]
-        for bloco in re.split(r"\n[ \t]*\n+", letra)
-        if bloco.strip()
-    ]
-    if not estrofes:
-        raise ValueError("Cole a letra do louvor (separe as estrofes com uma linha em branco).")
-
-    arquivo = d.get("arquivo") or ""
-    destino = None
-    if arquivo.startswith("louvores/"):
-        nome_arq = so_basename(arquivo)
-        if os.path.exists(os.path.join(PASTA_LOUVORES_ESCRITA, nome_arq)) or os.path.exists(os.path.join(PASTA_LOUVORES, nome_arq)):
-            destino = os.path.join(PASTA_LOUVORES_ESCRITA, nome_arq)
-    if destino is None:
-        base = slug(titulo)
-        destino = os.path.join(PASTA_LOUVORES_ESCRITA, base + ".txt")
-        n = 2
-        while os.path.exists(destino) or os.path.exists(os.path.join(PASTA_LOUVORES, os.path.basename(destino))):
-            destino = os.path.join(PASTA_LOUVORES_ESCRITA, f"{base}_{n}.txt")
-            n += 1
-
-    cab = f"titulo: {titulo}\n" + (f"autor: {autor}\n" if autor else "")
-    corpo = "\n\n".join("\n".join(e) for e in estrofes)
-    with open(destino, "w", encoding="utf-8") as f:
-        f.write(f"{cab}---\n{corpo}\n")
-    return "louvores/" + os.path.basename(destino)
 
 
 # ----------------------------------------------------------------------------
@@ -346,29 +299,15 @@ def salvar_imagem(nome_original, conteudo):
     im = Image.open(BytesIO(conteudo))
     formato = (im.format or "PNG").upper()
     if formato in ("JPEG", "PNG", "GIF", "BMP"):
-        ext = {"JPEG": ".jpg", "PNG": ".png", "GIF": ".gif", "BMP": ".bmp"}[formato]
         mime = {"JPEG": "image/jpeg", "PNG": "image/png", "GIF": "image/gif", "BMP": "image/bmp"}[formato]
         dados = conteudo
     else:
-        ext = ".png"
         mime = "image/png"
         buf = BytesIO()
         im.convert("RGBA").save(buf, "PNG")
         dados = buf.getvalue()
 
-    if EM_VERCEL:
-        return f"data:{mime};base64," + base64.b64encode(dados).decode("ascii")
-
-    base, _ = os.path.splitext(so_basename(nome_original))
-    base = slug(base) or "imagem"
-    destino = os.path.join(PASTA_IMAGENS_ESCRITA, base + ext)
-    n = 2
-    while os.path.exists(destino):
-        destino = os.path.join(PASTA_IMAGENS_ESCRITA, f"{base}_{n}{ext}")
-        n += 1
-    with open(destino, "wb") as f:
-        f.write(dados)
-    return "agenda_imagens/" + os.path.basename(destino)
+    return f"data:{mime};base64," + base64.b64encode(dados).decode("ascii")
 
 
 # ----------------------------------------------------------------------------
@@ -478,14 +417,6 @@ class Handler(BaseHTTPRequestHandler):
             nome = nome_seguro((q.get("nome") or [""])[0])
             dados = ler_json(os.path.join(PASTA_LITURGIAS_ESCRITA, nome + ".json")) or ler_json(os.path.join(PASTA_LITURGIAS, nome + ".json"))
             self._json({"nome": nome, "dados": dados} if dados else {"erro": "Não encontrei esse JSON."}, 200 if dados else 404)
-        elif rota.startswith("/agenda_imagens/"):
-            arq = so_basename(unquote(rota[len("/agenda_imagens/"):]))
-            ext = os.path.splitext(arq)[1].lower()
-            tipo = {".png": "image/png", ".jpg": "image/jpeg", ".gif": "image/gif", ".bmp": "image/bmp"}.get(ext, "application/octet-stream")
-            caminho = os.path.join(PASTA_IMAGENS_ESCRITA, arq)
-            if not os.path.isfile(caminho):
-                caminho = os.path.join(PASTA_IMAGENS, arq)
-            self._arquivo(caminho, tipo)
         elif rota == "/download":
             arq = so_basename((q.get("f") or [""])[0])
             if not arq.lower().endswith(".pptx"):

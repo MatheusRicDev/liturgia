@@ -61,18 +61,6 @@ def carregar_indices_modelo(modelo=None):
     return indices
 
 
-def salvar_indices_modelo(indices, modelo=None):
-    """Persiste o mapeamento de índices do modelo em modelo_indices.json."""
-    limpos = {}
-    for k, padrao in INDICES_MODELO.items():
-        val = indices.get(k, padrao)
-        limpos[k] = int(val)
-    caminho = _caminho_indices(modelo)
-    with open(caminho, "w", encoding="utf-8") as f:
-        json.dump(limpos, f, ensure_ascii=False, indent=2)
-    return limpos
-
-
 def inspecionar_modelo(modelo):
     """Retorna a lista de slides do modelo com número, índice e prévia de texto."""
     prs = Presentation(modelo)

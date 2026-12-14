@@ -4,7 +4,7 @@
     "api/index.py": {
       "memory": 1024,
       "maxDuration": 30,
-      "includeFiles": "{modelo_*.pptx,modelo_*indices.json,biblia_ara.json,painel.html,icone.ico,gerar_liturgia.py,painel.py,louvores/**,liturgias/**}"
+      "includeFiles": "{modelo_*.pptx,modelo_*indices.json,biblia_ara.json,painel.html,icone.ico,gerar_liturgia.py,painel.py,louvores/**,liturgias/*.json}"
     }
   },
   "rewrites": [
