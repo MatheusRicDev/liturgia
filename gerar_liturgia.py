@@ -298,6 +298,19 @@ def slide_introducao(prs, protos):
     clonar_slide(prs, protos["introducao"])
 
 
+def slide_ceia_imagem(prs, protos):
+    if "ceia_imagem" not in protos:
+        raise ValueError("Este modelo não possui o slide padrão de Ceia do Senhor (ceia_imagem).")
+    clonar_slide(prs, protos["ceia_imagem"])
+
+
+def slides_pacto(prs, slides_modelo, inicio, fim):
+    if inicio is None or fim is None or not (0 <= inicio <= fim < len(slides_modelo)):
+        raise ValueError("Este modelo não possui os slides do Pacto da Igreja (pacto_inicio/pacto_fim).")
+    for idx in range(inicio, fim + 1):
+        clonar_slide(prs, slides_modelo[idx])
+
+
 def slide_capa(prs, protos, d):
     s = clonar_slide(prs, protos["capa"])
     texto_simples(forma(s, 2), d["titulo"])
@@ -538,12 +551,13 @@ def gerar_de_dados(modelo, dados, saida, pasta_base, indices=None):
     if indices is None:
         indices = carregar_indices_modelo(modelo)
     quantidade_slides_modelo = len(prs.slides)
-    if quantidade_slides_modelo <= max(indices.values()):
+    obrigatorios = [indices[k] for k in INDICES_MODELO if k in indices]
+    if quantidade_slides_modelo <= max(obrigatorios):
         raise ValueError(
             "O modelo não contém todos os slides-base necessários para o mapeamento atual. "
-            "Abra “⚙️ Modelo” no painel e ajuste os índices."
+            "Abra “Modelo” no painel e ajuste os índices."
         )
-    protos = {nome: prs.slides[i] for nome, i in indices.items()}
+    protos = {nome: prs.slides[i] for nome, i in indices.items() if isinstance(i, int) and 0 <= i < quantidade_slides_modelo}
     itens = list(dados["itens"])
     if not any(item["tipo"] == "introducao" for item in itens):
         itens.insert(0, {"tipo": "introducao"})
@@ -575,6 +589,10 @@ def gerar_de_dados(modelo, dados, saida, pasta_base, indices=None):
             slide_resposta(prs, protos, item)
         elif tipo == "avisos":
             slide_avisos(prs, protos)
+        elif tipo == "ceia_imagem":
+            slide_ceia_imagem(prs, protos)
+        elif tipo == "pacto":
+            slides_pacto(prs, prs.slides, indices.get("pacto_inicio"), indices.get("pacto_fim"))
         elif tipo == "agenda":
             slides_agenda(prs, protos, item, pasta_base)
         elif tipo == "bencao":

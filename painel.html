@@ -926,6 +926,8 @@ const TIPOS = {
   louvor:          { rotulo: "Louvor",                       icone: "louvor",   cor: "#10b981", desc: "Escolha o cântico e a ordem das estrofes." },
   consagracao:     { rotulo: "Consagração / Oração",         icone: "oracao",   cor: "#f59e0b", desc: "Confissão, dízimos/ofertas ou intercessão." },
   resposta:        { rotulo: "Resposta de Deus",             icone: "resposta", cor: "#ef4444", desc: "Tema da pregação, texto bíblico e pregador." },
+  ceia_imagem:     { rotulo: "Ceia do Senhor (imagem)",      icone: "oracao",   cor: "#0ea5e9", desc: "Slide padrão com a imagem da Ceia do Senhor." },
+  pacto:           { rotulo: "Pacto da Igreja",              icone: "leitura",  cor: "#14b8a6", desc: "Sequência completa do Pacto da Igreja (22 slides)." },
   avisos:          { rotulo: "Avisos",                       icone: "avisos",   cor: "#64748b", desc: "Slide de abertura dos avisos da semana." },
   agenda:          { rotulo: "Agenda semanal (imagens)",     icone: "agenda",   cor: "#0ea5e9", desc: "Envie as imagens da agenda (1 por slide)." },
   bencao:          { rotulo: "Bênção",                       icone: "bencao",   cor: "#d946ef", desc: "Slide final de bênção apostólica." },
@@ -990,6 +992,8 @@ function novoItem(tipo) {
     case "louvor":          return { tipo, arquivo: "", ordem: [], titulo: "", autor: "" };
     case "consagracao":     return aplicarPadraoConsagracao({ tipo }, "ORAÇÃO DE CONFISSÃO");
     case "resposta":        return { tipo, rotulo: "RESPOSTA DE DEUS", titulo: "", passagem: "", pregador: "" };
+    case "ceia_imagem":     return { tipo };
+    case "pacto":           return { tipo };
     case "avisos":          return { tipo };
     case "agenda":          return { tipo, imagens: [] };
     case "bencao":          return { tipo, rotulo: "BENÇÃO", texto: "", referencia: "" };
@@ -1004,13 +1008,22 @@ function estadoPadrao(modelo = "padrao") {
   const confissao = aplicarPadraoConsagracao({ tipo: "consagracao" }, "ORAÇÃO DE CONFISSÃO");
   const dizimos = aplicarPadraoConsagracao({ tipo: "consagracao" }, "DEDICAÇÃO DOS DÍZIMOS E OFERTAS");
   const interc = aplicarPadraoConsagracao({ tipo: "consagracao" }, "INTERCESSÃO");
-  const itens = [
-    novoItem("introducao"), novoItem("capa"), novoItem("leitura"), novoItem("leitura_biblica"),
-    novoItem("convocacao"), novoItem("louvor"), novoItem("louvor"),
-    confissao, dizimos,
-    novoItem("louvor"), interc, novoItem("resposta"),
-    novoItem("louvor"), novoItem("avisos"), novoItem("agenda"), novoItem("bencao"),
-  ];
+  const itens = modelo === "ceia"
+    ? [
+        novoItem("introducao"), novoItem("capa"), novoItem("leitura"), novoItem("leitura_biblica"),
+        novoItem("convocacao"), novoItem("louvor"),
+        novoItem("ceia_imagem"), novoItem("louvor"), novoItem("ceia_imagem"),
+        novoItem("pacto"), novoItem("ceia_imagem"),
+        dizimos, novoItem("louvor"), novoItem("resposta"),
+        novoItem("louvor"), novoItem("bencao"), novoItem("avisos"), novoItem("agenda"),
+      ]
+    : [
+        novoItem("introducao"), novoItem("capa"), novoItem("leitura"), novoItem("leitura_biblica"),
+        novoItem("convocacao"), novoItem("louvor"), novoItem("louvor"),
+        confissao, dizimos,
+        novoItem("louvor"), interc, novoItem("resposta"),
+        novoItem("louvor"), novoItem("avisos"), novoItem("agenda"), novoItem("bencao"),
+      ];
   return { nome: nomePadrao(), modelo, sel: 0, itens: garantirIntroducao(garantirConvocacao(itens)) };
 }
 
@@ -1059,6 +1072,8 @@ function exportar() {
           break;
         }
         case "resposta": Object.assign(o, { rotulo: it.rotulo, titulo: it.titulo, passagem: it.passagem, pregador: it.pregador }); break;
+        case "ceia_imagem": break;
+        case "pacto": break;
         case "agenda":   o.imagens = it.imagens.slice(); break;
         case "bencao":   Object.assign(o, { rotulo: it.rotulo, texto: it.texto, referencia: it.referencia }); break;
       }
@@ -1177,6 +1192,8 @@ function resumo(it) {
     case "louvor":  return BIB[it.arquivo] ? BIB[it.arquivo].titulo : "";
     case "consagracao": return it.titulo || "";
     case "resposta": return it.passagem || "Resposta de Deus";
+    case "ceia_imagem": return "Imagem da Ceia do Senhor";
+    case "pacto":    return "O Pacto da Igreja (22 slides)";
     case "avisos":  return "Avisos e agenda semanal";
     case "agenda":  return `${it.imagens.length} imagem${it.imagens.length === 1 ? "" : "ns"}`;
     case "bencao":  return it.referencia || (it.texto || "").slice(0, 40) || "";
@@ -1526,6 +1543,7 @@ function contarSlides() {
         n += 1 + (it.ordem && it.ordem.length ? it.ordem.length : (L ? L.estrofes.length : 0));
         break;
       }
+      case "pacto": n += 22; break;
       case "agenda": n += it.imagens.length; break;
       default: n += 1;
     }
@@ -1607,6 +1625,12 @@ function renderEditor() {
     case "resposta":
       card.append(campo(it, "rotulo", "Rótulo (topo)"), campo(it, "titulo", "Título da mensagem"),
         campo(it, "passagem", "Passagem"), campo(it, "pregador", "Pregador"));
+      break;
+    case "ceia_imagem":
+      card.append(el("p", { class: "dica" }, "Slide padrão com a imagem da Ceia do Senhor (conforme o modelo_ceia.pptx). Não precisa preencher nada."));
+      break;
+    case "pacto":
+      card.append(el("p", { class: "dica" }, "Insere automaticamente os 22 slides padrão do Pacto da Igreja (título + todos os artigos) do modelo_ceia.pptx."));
       break;
     case "avisos":
       card.append(el("p", { class: "dica" }, "Slide de título “AVISOS E AGENDA SEMANAL”. Não precisa preencher nada. Coloque as imagens da agenda no bloco “Agenda semanal”."));

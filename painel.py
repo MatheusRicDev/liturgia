@@ -101,9 +101,9 @@ def indices_atuais(tipo="padrao"):
             salvos = ler_json(caminho)
             if isinstance(salvos, dict):
                 base = dict(gl.INDICES_MODELO)
-                for k in base:
-                    if k in salvos and isinstance(salvos[k], int) and salvos[k] >= 0:
-                        base[k] = salvos[k]
+                for k, v in salvos.items():
+                    if isinstance(v, int) and v >= 0:
+                        base[k] = v
                 return base
     return gl.carregar_indices_modelo(m)
 
