@@ -207,7 +207,15 @@
     cursor: pointer;
   }
   .top-acoes select option { background: var(--surface-solid); color: var(--text); }
-  .btn-icone { min-width: 42px; padding: 8px; font-size: 16px; }
+  .ico-svg {
+    width: 16px;
+    height: 16px;
+    display: inline-block;
+    vertical-align: middle;
+    flex-shrink: 0;
+  }
+  .btn-icone { min-width: 42px; padding: 8px; }
+  .btn-icone .ico-svg { width: 18px; height: 18px; }
 
   /* Navegação de passos (2 etapas do Studio) */
   .stepper-wrap {
@@ -730,7 +738,9 @@
 <header class="topbar">
   <div class="topbar-inner">
     <div class="brand">
-      <div class="brand-badge" aria-hidden="true">✦</div>
+      <div class="brand-badge" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"/></svg>
+      </div>
       <div>
         <div class="brand-title">Liturgia Studio</div>
         <div class="brand-sub">Gerador de Slides</div>
@@ -745,8 +755,8 @@
     <span class="grow"></span>
 
     <div class="top-acoes">
-      <button id="btnTema" class="btn-icone" type="button" title="Alternar modo claro/escuro" aria-label="Alternar tema">☀️</button>
-      <button id="btnModelo" type="button" title="Remapear slides ou trocar modelo_liturgia.pptx">⚙️ Modelo</button>
+      <button id="btnTema" class="btn-icone" type="button" title="Alternar modo claro/escuro" aria-label="Alternar tema"></button>
+      <button id="btnModelo" type="button" title="Remapear slides ou trocar modelo_liturgia.pptx">Modelo</button>
       <button id="btnNovo" type="button" title="Limpar tudo e começar do zero">Limpar</button>
       <select id="selAbrir" title="Abrir uma liturgia salva no servidor"><option value="">Abrir salva…</option></select>
       <button id="btnSalvar" type="button" title="Salvar no servidor (JSON)">Salvar</button>
@@ -774,7 +784,7 @@
   <div class="dock-inner">
     <div class="dock-info" id="dockInfo">0 itens · 0 slides</div>
     <div class="dock-acoes">
-      <button id="btnGerarDock" class="primario" type="button">⚡ Gerar .pptx</button>
+      <button id="btnGerarDock" class="primario" type="button">Gerar .pptx</button>
     </div>
   </div>
 </div>
@@ -786,13 +796,52 @@
 "use strict";
 
 /* ------------------------------------------------------------------ */
+/* Ícones minimalistas SVG                                             */
+/* ------------------------------------------------------------------ */
+const ICONES_SVG = {
+  sol:     '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/>',
+  lua:     '<path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>',
+  ajuste:  '<path d="M4 21v-7m0-4V3m8 18v-9m0-4V3m8 18v-5m0-4V3M2 14h4m4-6h4m4 8h4"/>',
+  gerar:   '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4m4-5l5 5 5-5m-5 5V3"/>',
+  upload:  '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4m14-7l-5-5-5 5m5-5v12"/>',
+  estrela: '<path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"/>',
+  capa:    '<rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 20h10"/>',
+  leitura: '<path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2zM22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/>',
+  biblia:  '<path d="M12 4v16M7 9h10"/>',
+  sino:    '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9m-4.27 13a2 2 0 0 1-3.46 0"/>',
+  louvor:  '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+  oracao:  '<path d="M12 21s-7-4.5-7-10a5 5 0 0 1 9-3 5 5 0 0 1 5 3c0 5.5-7 10-7 10z"/>',
+  resposta:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  avisos:  '<path d="M18 8a3 3 0 0 1 0 6M6 9H4a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h2l6 4V5z"/>',
+  agenda:  '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  imagem:  '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>',
+  bencao:  '<path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"/>',
+};
+
+function iconeSvg(nome, tam = 16) {
+  const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  s.setAttribute("viewBox", "0 0 24 24");
+  s.setAttribute("width", String(tam));
+  s.setAttribute("height", String(tam));
+  s.setAttribute("fill", "none");
+  s.setAttribute("stroke", "currentColor");
+  s.setAttribute("stroke-width", "1.8");
+  s.setAttribute("stroke-linecap", "round");
+  s.setAttribute("stroke-linejoin", "round");
+  s.setAttribute("class", "ico-svg");
+  s.setAttribute("aria-hidden", "true");
+  s.innerHTML = ICONES_SVG[nome] || ICONES_SVG.estrela;
+  return s;
+}
+
+/* ------------------------------------------------------------------ */
 /* Tema claro / escuro                                                 */
 /* ------------------------------------------------------------------ */
 function aplicarTema(tema) {
   document.documentElement.setAttribute("data-theme", tema);
   const btn = document.getElementById("btnTema");
   if (btn) {
-    btn.textContent = tema === "dark" ? "☀️" : "🌙";
+    btn.replaceChildren(iconeSvg(tema === "dark" ? "sol" : "lua", 18));
     btn.title = tema === "dark" ? "Mudar para modo claro" : "Mudar para modo escuro";
   }
 }
@@ -869,16 +918,16 @@ function lerDoCookie() {
 /* Dados básicos                                                       */
 /* ------------------------------------------------------------------ */
 const TIPOS = {
-  capa:            { rotulo: "Capa",                         icone: "🏛️", cor: "#3b82f6", desc: "Slide inicial de boas-vindas do culto." },
-  leitura:         { rotulo: "Leitura congregacional",       icone: "📖", cor: "#8b5cf6", desc: "Título e referência da leitura inicial." },
-  leitura_biblica: { rotulo: "Leitura bíblica (versículos)", icone: "✝️", cor: "#6366f1", desc: "Gera 1 slide centralizado para cada versículo." },
-  convocacao:      { rotulo: "Convocação solene",            icone: "🔔", cor: "#8b5cf6", desc: "Slide padrão de convocação do modelo." },
-  louvor:          { rotulo: "Louvor",                       icone: "🎵", cor: "#10b981", desc: "Escolha o cântico e a ordem das estrofes." },
-  consagracao:     { rotulo: "Consagração / Oração",         icone: "🙏", cor: "#f59e0b", desc: "Confissão, dízimos/ofertas ou intercessão." },
-  resposta:        { rotulo: "Resposta de Deus",             icone: "🕊️", cor: "#ef4444", desc: "Tema da pregação, texto bíblico e pregador." },
-  avisos:          { rotulo: "Avisos",                       icone: "📢", cor: "#64748b", desc: "Slide de abertura dos avisos da semana." },
-  agenda:          { rotulo: "Agenda semanal (imagens)",     icone: "📅", cor: "#0ea5e9", desc: "Envie as imagens da agenda (1 por slide)." },
-  bencao:          { rotulo: "Bênção",                       icone: "✨", cor: "#d946ef", desc: "Slide final de bênção apostólica." },
+  capa:            { rotulo: "Capa",                         icone: "capa",     cor: "#3b82f6", desc: "Slide inicial de boas-vindas do culto." },
+  leitura:         { rotulo: "Leitura congregacional",       icone: "leitura",  cor: "#8b5cf6", desc: "Título e referência da leitura inicial." },
+  leitura_biblica: { rotulo: "Leitura bíblica (versículos)", icone: "biblia",   cor: "#6366f1", desc: "Gera 1 slide centralizado para cada versículo." },
+  convocacao:      { rotulo: "Convocação solene",            icone: "sino",     cor: "#8b5cf6", desc: "Slide padrão de convocação do modelo." },
+  louvor:          { rotulo: "Louvor",                       icone: "louvor",   cor: "#10b981", desc: "Escolha o cântico e a ordem das estrofes." },
+  consagracao:     { rotulo: "Consagração / Oração",         icone: "oracao",   cor: "#f59e0b", desc: "Confissão, dízimos/ofertas ou intercessão." },
+  resposta:        { rotulo: "Resposta de Deus",             icone: "resposta", cor: "#ef4444", desc: "Tema da pregação, texto bíblico e pregador." },
+  avisos:          { rotulo: "Avisos",                       icone: "avisos",   cor: "#64748b", desc: "Slide de abertura dos avisos da semana." },
+  agenda:          { rotulo: "Agenda semanal (imagens)",     icone: "agenda",   cor: "#0ea5e9", desc: "Envie as imagens da agenda (1 por slide)." },
+  bencao:          { rotulo: "Bênção",                       icone: "bencao",   cor: "#d946ef", desc: "Slide final de bênção apostólica." },
 };
 
 let S = { nome: "", itens: [], sel: 0 };
@@ -1136,14 +1185,14 @@ function renderRoteiro() {
   if (!S.itens.length) {
     const tiles = Object.entries(TIPOS).map(([k, v]) =>
       el("div", { class: "quick-tile", onclick: () => adicionarBloco(k) },
-        el("span", { class: "qt-ico" }, v.icone),
+        el("span", { class: "qt-ico", style: `color:${v.cor}` }, iconeSvg(v.icone, 18)),
         el("span", { class: "qt-nom" }, v.rotulo)));
 
     view.append(el("div", { class: "empty-hero" },
       el("h2", {}, "Comece uma nova liturgia"),
       el("p", {}, "Sua área está limpa. Você pode carregar o roteiro padrão de culto com 1 clique ou escolher o primeiro bloco abaixo."),
       el("div", { class: "empty-actions" },
-        el("button", { type: "button", class: "primario", onclick: () => { const p = estadoPadrao(); aplicarDados(p.nome, p.itens); toast("Roteiro padrão carregado."); } }, "✨ Carregar roteiro padrão do culto")),
+        el("button", { type: "button", class: "primario", onclick: () => { const p = estadoPadrao(); aplicarDados(p.nome, p.itens); toast("Roteiro padrão carregado."); } }, iconeSvg("estrela", 15), "Carregar roteiro padrão do culto")),
       el("div", { class: "quick-grid" }, tiles)));
     return;
   }
@@ -1165,7 +1214,7 @@ function renderRoteiro() {
       if (confirm("Substituir a lista atual pelo roteiro padrão do culto?")) {
         const p = estadoPadrao(); aplicarDados(p.nome, p.itens);
       }
-    } }, "✨ Usar roteiro padrão")));
+    } }, iconeSvg("estrela", 15), "Usar roteiro padrão")));
 
   const grid = el("div", { class: "roteiro-grid" });
   S.itens.forEach((it, i) => {
@@ -1177,7 +1226,8 @@ function renderRoteiro() {
       el("div", { class: "bloco-top" },
         el("span", { class: "bloco-badge" },
           el("span", { class: `dot ${pendente ? "pendente" : "ok"}` }),
-          `${meta.icone} ${i + 1}. ${meta.rotulo}`),
+          iconeSvg(meta.icone, 14),
+          `${i + 1}. ${meta.rotulo}`),
         el("span", { style: "color:var(--muted);cursor:grab;font-size:14px", title: "Segure e arraste para reordenar" }, "⋮⋮")),
       el("div", { class: "bloco-resumo" + (r ? "" : " vazio") }, r || (it.tipo === "louvor" ? "Toque para escolher o louvor…" : "Toque para preencher…")),
       el("div", { class: "bloco-footer" },
@@ -1198,7 +1248,7 @@ function renderRoteiro() {
   view.append(grid);
 
   const selTipo = el("select", { "aria-label": "Tipo de bloco para adicionar" },
-    Object.entries(TIPOS).map(([k, v]) => el("option", { value: k }, `${v.icone} ${v.rotulo}`)));
+    Object.entries(TIPOS).map(([k, v]) => el("option", { value: k }, v.rotulo)));
   selTipo.value = "louvor";
   view.append(el("div", { class: "add-bar" },
     selTipo,
@@ -1401,13 +1451,13 @@ function modalMover(i) {
         disabled: atual ? "disabled" : null,
         onclick: () => ir(idx),
       },
-        el("span", {}, `${idx + 1}. ${mAlvo.icone} ${mAlvo.rotulo}${resumo(alvo) ? " — " + resumo(alvo) : ""}`),
+        el("span", {}, `${idx + 1}. ${mAlvo.rotulo}${resumo(alvo) ? " — " + resumo(alvo) : ""}`),
         el("span", { style: "font-size:11.5px;opacity:.8" }, atual ? "Atual" : "Mover para cá"));
     }));
 
   const conteudo = el("div", {},
     el("p", { class: "dica", style: "margin-top:0;margin-bottom:12px" },
-      `Movendo: ${meta.icone} ${i + 1}. ${meta.rotulo}${r ? " (" + r + ")" : ""}`),
+      `Movendo: ${i + 1}. ${meta.rotulo}${r ? " (" + r + ")" : ""}`),
     atalhos,
     el("div", { class: "campo" }, el("label", {}, "Ou toque na posição exata:"), listaPos));
 
@@ -1469,7 +1519,7 @@ function renderEditor() {
         type: "button",
         class: `strip-pill${i === S.sel ? " ativo" : ""}${pend ? " pendente" : ""}`,
         onclick: () => { S.sel = i; renderEditor(); },
-      }, `${meta.icone} ${i + 1}`);
+      }, iconeSvg(meta.icone, 13), `${i + 1}`);
     }));
   view.append(strip);
 
@@ -1479,7 +1529,7 @@ function renderEditor() {
 
   card.append(el("div", { class: "editor-head" },
     el("div", { class: "editor-head-left" },
-      el("div", { class: "editor-ico" }, meta.icone),
+      el("div", { class: "editor-ico", style: `color:${meta.cor}` }, iconeSvg(meta.icone, 20)),
       el("div", {},
         el("h2", {}, `${S.sel + 1}. ${meta.rotulo}`),
         el("div", { class: "editor-desc" }, meta.desc))),
@@ -1530,7 +1580,7 @@ function renderEditor() {
     el("button", { type: "button", class: "fantasma", disabled: S.sel === 0 ? "disabled" : null, onclick: () => { S.sel = Math.max(0, S.sel - 1); renderEditor(); } }, "← Anterior"),
     S.sel < S.itens.length - 1
       ? el("button", { type: "button", class: "secundario", onclick: () => { S.sel = Math.min(S.itens.length - 1, S.sel + 1); renderEditor(); } }, "Próximo →")
-      : el("button", { type: "button", class: "primario", onclick: () => tentarGerar() }, "⚡ Gerar .pptx")));
+      : el("button", { type: "button", class: "primario", onclick: () => tentarGerar() }, iconeSvg("gerar", 15), "Gerar .pptx")));
 
   view.append(card);
 }
@@ -1735,7 +1785,7 @@ function editorLouvor(it, box) {
 /* ---- Agenda ---- */
 function editorAgenda(it, box) {
   const entrada = el("input", { type: "file", accept: "image/*", multiple: "multiple", style: "display:none" });
-  const zona = el("div", { class: "zona" }, "📷 Toque aqui ou arraste as imagens da agenda (uma por slide)");
+  const zona = el("div", { class: "zona" }, iconeSvg("imagem", 18), " Toque aqui ou arraste as imagens da agenda (uma por slide)");
   const miniaturas = el("div", { class: "miniaturas" });
 
   const enviar = async (arquivos) => {
@@ -1851,7 +1901,7 @@ async function modalModelo() {
   const conteudo = el("div", {},
     statusEl,
     el("div", { class: "linha", style: "margin-bottom:10px" },
-      el("button", { type: "button", class: "secundario", onclick: () => inputArq.click() }, "📤 Trocar modelo (.pptx)"),
+      el("button", { type: "button", class: "secundario", onclick: () => inputArq.click() }, iconeSvg("upload", 15), "Trocar modelo (.pptx)"),
       el("button", { type: "button", class: "fantasma", onclick: () => {
         const padrao = estadoModelo.padrao || {};
         Object.entries(selects).forEach(([k, sel]) => {
@@ -1953,7 +2003,7 @@ async function executarGeracao(sobrescrever) {
   const btn = document.getElementById("btnGerarDock");
   if (btn) { btn.disabled = true; btn.textContent = "Gerando…"; }
   const r = await api("/api/gerar", { nome: S.nome, dados: exportar(), sobrescrever: !!sobrescrever });
-  if (btn) { btn.disabled = false; btn.textContent = "⚡ Gerar .pptx"; }
+  if (btn) { btn.disabled = false; btn.replaceChildren(iconeSvg("gerar", 15), "Gerar .pptx"); }
 
   if (r.existe) {
     if (confirm(`Já existe uma liturgia chamada “${r.nome}.pptx”. Substituir?`)) return executarGeracao(true);
@@ -1994,7 +2044,13 @@ function aplicarDados(nome, itens) {
 async function iniciar() {
   iniciarTema();
   document.getElementById("btnTema").addEventListener("click", alternarTema);
-  document.getElementById("btnModelo").addEventListener("click", modalModelo);
+  const btnMod = document.getElementById("btnModelo");
+  if (btnMod) {
+    btnMod.replaceChildren(iconeSvg("ajuste", 15), "Modelo");
+    btnMod.addEventListener("click", modalModelo);
+  }
+  const btnGerarDock = document.getElementById("btnGerarDock");
+  if (btnGerarDock) btnGerarDock.replaceChildren(iconeSvg("gerar", 15), "Gerar .pptx");
   document.getElementById("step1Btn").addEventListener("click", () => irParaPasso(1));
   document.getElementById("step2Btn").addEventListener("click", () => irParaPasso(2));
 
