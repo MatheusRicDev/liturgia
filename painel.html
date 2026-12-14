@@ -160,6 +160,11 @@
     font-size: 18px;
     box-shadow: 0 0 20px rgba(56, 189, 248, 0.35);
     flex-shrink: 0;
+    animation: orbPulse 4s ease-in-out infinite;
+  }
+  @keyframes orbPulse {
+    0%, 100% { box-shadow: 0 0 16px rgba(56, 189, 248, 0.32); transform: scale(1); }
+    50%      { box-shadow: 0 0 26px rgba(16, 185, 129, 0.45); transform: scale(1.04); }
   }
   .brand-title { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
   .brand-sub { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; }
@@ -267,11 +272,32 @@
     margin: 0 auto;
     padding: 18px 18px 96px;
   }
-  .view { display: none; animation: fadeIn 0.18s ease-out; }
+  .view { display: none; animation: fadeIn 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
   .view.ativa { display: block; }
   @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(6px); }
-    to   { opacity: 1; transform: translateY(0); }
+    from { opacity: 0; transform: translateY(10px) scale(0.99); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(12px) scale(0.97); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes dropPulse {
+    0%, 100% { box-shadow: 0 0 0 2px var(--accent), 0 10px 28px rgba(56, 189, 248, 0.32); }
+    50%      { box-shadow: 0 0 0 4px var(--accent), 0 14px 36px rgba(56, 189, 248, 0.5); }
+  }
+  @keyframes cardMoved {
+    0%   { transform: scale(0.92); box-shadow: 0 0 0 3px var(--primary), 0 0 32px rgba(16, 185, 129, 0.55); }
+    60%  { transform: scale(1.03); box-shadow: 0 0 0 2px var(--primary), 0 14px 30px rgba(16, 185, 129, 0.3); }
+    100% { transform: scale(1); }
+  }
+  @keyframes modalIn {
+    from { opacity: 0; transform: translateY(14px) scale(0.96); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes toastIn {
+    from { opacity: 0; transform: translate(-50%, 14px) scale(0.95); }
+    to   { opacity: 1; transform: translate(-50%, 0) scale(1); }
   }
 
   /* Resumo superior do Roteiro */
@@ -357,17 +383,30 @@
     gap: 10px;
     cursor: pointer;
     box-shadow: var(--shadow);
-    transition: all 0.16s ease;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.2s ease, opacity 0.2s ease;
+    animation: cardIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   }
   .bloco-card:hover {
     border-color: var(--border-glow);
-    transform: translateY(-2px);
+    transform: translateY(-3px);
   }
   .bloco-card.sel {
     box-shadow: 0 0 0 2px var(--accent), var(--shadow);
   }
-  .bloco-card.arrastando { opacity: 0.4; }
-  .bloco-card.alvo { outline: 2px dashed var(--accent); }
+  .bloco-card.arrastando {
+    opacity: 0.45;
+    transform: scale(0.95) rotate(-1deg);
+    border-style: dashed;
+    border-color: var(--accent);
+  }
+  .bloco-card.alvo {
+    transform: scale(1.03) translateY(-4px);
+    border-color: var(--accent);
+    animation: dropPulse 1s ease-in-out infinite;
+  }
+  .bloco-card.recem-movido {
+    animation: cardMoved 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+  }
 
   .bloco-top {
     display: flex;
@@ -476,6 +515,7 @@
     border-radius: 20px;
     padding: 24px;
     box-shadow: var(--shadow);
+    animation: fadeIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .editor-head {
     display: flex;
@@ -628,6 +668,7 @@
     background: var(--surface-solid); color: var(--text); border: 1px solid var(--border);
     border-radius: 20px; width: 100%; max-width: 640px; max-height: 92vh; overflow: auto;
     padding: 22px 24px; box-shadow: var(--shadow-lg);
+    animation: modalIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
   }
   #modal h3 { margin: 0 0 12px; font-size: 20px; font-weight: 800; }
   #modal .rodape { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); }
@@ -639,6 +680,11 @@
     background: #0f172a; color: #fff; border: 1px solid rgba(255, 255, 255, 0.16);
     padding: 10px 20px; border-radius: 999px; font-size: 13.5px; font-weight: 600;
     display: none; z-index: 70; box-shadow: var(--shadow-lg); max-width: calc(100vw - 32px); text-align: center;
+    animation: toastIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
   }
 
   @media (max-width: 780px) {
@@ -1066,6 +1112,8 @@ function adicionarBloco(tipo) {
   irParaPasso(2);
 }
 
+let RECEM_MOVIDO = -1;
+
 function renderRoteiro() {
   const view = document.getElementById("view1");
   view.replaceChildren();
@@ -1110,7 +1158,7 @@ function renderRoteiro() {
     const r = resumo(it);
     const pendente = itemPendente(it);
 
-    const card = el("div", { class: "bloco-card" + (i === S.sel ? " sel" : ""), draggable: "true" },
+    const card = el("div", { class: "bloco-card" + (i === S.sel ? " sel" : "") + (i === RECEM_MOVIDO ? " recem-movido" : ""), draggable: "true" },
       el("div", { class: "bloco-top" },
         el("span", { class: "bloco-badge" },
           el("span", { class: `dot ${pendente ? "pendente" : "ok"}` }),
@@ -1127,9 +1175,10 @@ function renderRoteiro() {
         el("button", { type: "button", class: "secundario", style: "min-height:32px;padding:4px 12px;font-size:12.5px", onclick: e => { e.stopPropagation(); S.sel = i; irParaPasso(2); } }, "Editar →")));
 
     card.style.setProperty("--cor", meta.cor);
+    if (RECEM_MOVIDO < 0) card.style.animationDelay = `${Math.min(i, 12) * 28}ms`;
     card.addEventListener("click", () => { S.sel = i; irParaPasso(2); });
     card.addEventListener("dragstart", e => { e.dataTransfer.setData("text/plain", String(i)); card.classList.add("arrastando"); });
-    card.addEventListener("dragend", () => card.classList.remove("arrastando"));
+    card.addEventListener("dragend", () => { card.classList.remove("arrastando"); document.querySelectorAll(".bloco-card.alvo").forEach(c => c.classList.remove("alvo")); });
     card.addEventListener("dragover", e => { e.preventDefault(); card.classList.add("alvo"); });
     card.addEventListener("dragleave", () => card.classList.remove("alvo"));
     card.addEventListener("drop", e => {
@@ -1139,6 +1188,7 @@ function renderRoteiro() {
     });
     grid.append(card);
   });
+  RECEM_MOVIDO = -1;
   view.append(grid);
 
   const selTipo = el("select", { "aria-label": "Tipo de bloco para adicionar" },
@@ -1154,6 +1204,7 @@ function mover(de, para) {
   const [x] = S.itens.splice(de, 1);
   S.itens.splice(para, 0, x);
   S.sel = para;
+  RECEM_MOVIDO = para;
   mudou();
   renderRoteiro();
 }
