@@ -381,9 +381,11 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
-    cursor: pointer;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
     box-shadow: var(--shadow);
-    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.2s ease, opacity 0.2s ease;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.2s ease, opacity 0.2s ease;
     animation: cardIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   }
   .bloco-card:hover {
@@ -393,16 +395,29 @@
   .bloco-card.sel {
     box-shadow: 0 0 0 2px var(--accent), var(--shadow);
   }
-  .bloco-card.arrastando {
-    opacity: 0.45;
-    transform: scale(0.95) rotate(-1deg);
-    border-style: dashed;
-    border-color: var(--accent);
+  .bloco-card.slot-vazio {
+    opacity: 0.32;
+    border: 2px dashed var(--accent);
+    border-top: 2px dashed var(--accent);
+    background: var(--accent-soft);
+    transform: scale(0.96);
+    box-shadow: none;
   }
-  .bloco-card.alvo {
-    transform: scale(1.03) translateY(-4px);
-    border-color: var(--accent);
-    animation: dropPulse 1s ease-in-out infinite;
+  .bloco-card.slot-vazio * {
+    opacity: 0.25;
+  }
+  .bloco-card.flutuando {
+    position: fixed;
+    z-index: 100;
+    pointer-events: none;
+    cursor: grabbing;
+    margin: 0;
+    animation: none !important;
+    transition: box-shadow 0.18s ease, transform 0.14s ease !important;
+    transform: scale(1.05) rotate(1deg);
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary), 0 24px 56px rgba(0, 0, 0, 0.45);
+    touch-action: none;
   }
   .bloco-card.recem-movido {
     animation: cardMoved 0.52s cubic-bezier(0.22, 1, 0.36, 1);
@@ -1158,12 +1173,12 @@ function renderRoteiro() {
     const r = resumo(it);
     const pendente = itemPendente(it);
 
-    const card = el("div", { class: "bloco-card" + (i === S.sel ? " sel" : "") + (i === RECEM_MOVIDO ? " recem-movido" : ""), draggable: "true" },
+    const card = el("div", { class: "bloco-card" + (i === S.sel ? " sel" : "") + (i === RECEM_MOVIDO ? " recem-movido" : "") },
       el("div", { class: "bloco-top" },
         el("span", { class: "bloco-badge" },
           el("span", { class: `dot ${pendente ? "pendente" : "ok"}` }),
           `${meta.icone} ${i + 1}. ${meta.rotulo}`),
-        el("span", { style: "color:var(--muted);cursor:grab;font-size:14px", title: "Arraste para reordenar" }, "⋮⋮")),
+        el("span", { style: "color:var(--muted);cursor:grab;font-size:14px", title: "Segure e arraste para reordenar" }, "⋮⋮")),
       el("div", { class: "bloco-resumo" + (r ? "" : " vazio") }, r || (it.tipo === "louvor" ? "Toque para escolher o louvor…" : "Toque para preencher…")),
       el("div", { class: "bloco-footer" },
         el("div", { class: "bloco-acoes" },
@@ -1176,16 +1191,7 @@ function renderRoteiro() {
 
     card.style.setProperty("--cor", meta.cor);
     if (RECEM_MOVIDO < 0) card.style.animationDelay = `${Math.min(i, 12) * 28}ms`;
-    card.addEventListener("click", () => { S.sel = i; irParaPasso(2); });
-    card.addEventListener("dragstart", e => { e.dataTransfer.setData("text/plain", String(i)); card.classList.add("arrastando"); });
-    card.addEventListener("dragend", () => { card.classList.remove("arrastando"); document.querySelectorAll(".bloco-card.alvo").forEach(c => c.classList.remove("alvo")); });
-    card.addEventListener("dragover", e => { e.preventDefault(); card.classList.add("alvo"); });
-    card.addEventListener("dragleave", () => card.classList.remove("alvo"));
-    card.addEventListener("drop", e => {
-      e.preventDefault(); card.classList.remove("alvo");
-      const de = parseInt(e.dataTransfer.getData("text/plain"), 10);
-      if (!isNaN(de)) mover(de, i);
-    });
+    ligarArrastoSegurar(card, grid, i);
     grid.append(card);
   });
   RECEM_MOVIDO = -1;
@@ -1197,6 +1203,158 @@ function renderRoteiro() {
   view.append(el("div", { class: "add-bar" },
     selTipo,
     el("button", { type: "button", class: "secundario", onclick: () => adicionarBloco(selTipo.value) }, "+ Adicionar bloco")));
+}
+
+function ligarArrastoSegurar(card, grid, idxInicial) {
+  let estado = null;
+  let timer = null;
+
+  const limpar = () => {
+    clearTimeout(timer);
+    timer = null;
+    window.removeEventListener("pointermove", onMove);
+    window.removeEventListener("pointerup", onUp);
+    window.removeEventListener("pointercancel", onUp);
+    window.removeEventListener("touchmove", bloquearScroll);
+  };
+
+  const bloquearScroll = (e) => {
+    if (estado && estado.ativo) e.preventDefault();
+  };
+
+  const iniciarArrasto = () => {
+    if (!estado || estado.ativo) return;
+    estado.ativo = true;
+    const rect = card.getBoundingClientRect();
+    const clone = card.cloneNode(true);
+    clone.classList.remove("sel", "recem-movido");
+    clone.classList.add("flutuando");
+    clone.style.width = rect.width + "px";
+    clone.style.height = rect.height + "px";
+    clone.style.left = rect.left + "px";
+    clone.style.top = rect.top + "px";
+    document.body.append(clone);
+
+    card.classList.add("slot-vazio");
+    estado.clone = clone;
+    estado.offX = estado.curX - rect.left;
+    estado.offY = estado.curY - rect.top;
+    if (navigator.vibrate) try { navigator.vibrate(18); } catch (_) {}
+  };
+
+  const moverComFlip = (alvoCard) => {
+    const cards = Array.from(grid.children);
+    const antes = new Map();
+    cards.forEach(c => {
+      const r = c.getBoundingClientRect();
+      antes.set(c, { left: r.left, top: r.top });
+    });
+
+    const idxCard = cards.indexOf(card);
+    const idxAlvo = cards.indexOf(alvoCard);
+    if (idxCard < 0 || idxAlvo < 0 || idxCard === idxAlvo) return;
+
+    if (idxCard < idxAlvo) grid.insertBefore(card, alvoCard.nextSibling);
+    else grid.insertBefore(card, alvoCard);
+
+    estado.idxAtual = Array.from(grid.children).indexOf(card);
+
+    Array.from(grid.children).forEach(c => {
+      if (c === card) return;
+      const ant = antes.get(c);
+      const dep = c.getBoundingClientRect();
+      const dx = ant.left - dep.left;
+      const dy = ant.top - dep.top;
+      if (!dx && !dy) return;
+      c.style.transition = "none";
+      c.style.transform = `translate(${dx}px, ${dy}px)`;
+      requestAnimationFrame(() => {
+        c.style.transition = "transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)";
+        c.style.transform = "";
+      });
+    });
+  };
+
+  const onMove = (e) => {
+    if (!estado) return;
+    estado.curX = e.clientX;
+    estado.curY = e.clientY;
+    const dist = Math.hypot(e.clientX - estado.iniX, e.clientY - estado.iniY);
+
+    if (!estado.ativo) {
+      if (e.pointerType === "touch" && dist > 10) {
+        limpar();
+        estado = null;
+        return;
+      }
+      if (e.pointerType !== "touch" && dist > 6) {
+        clearTimeout(timer);
+        iniciarArrasto();
+      } else {
+        return;
+      }
+    }
+
+    estado.clone.style.left = (e.clientX - estado.offX) + "px";
+    estado.clone.style.top = (e.clientY - estado.offY) + "px";
+
+    if (e.clientY < 90) window.scrollBy(0, -10);
+    else if (e.clientY > window.innerHeight - 90) window.scrollBy(0, 10);
+
+    const els = document.elementsFromPoint(e.clientX, e.clientY);
+    const alvo = els.find(el => el.classList && el.classList.contains("bloco-card") && el !== card && el.parentElement === grid);
+    if (alvo) moverComFlip(alvo);
+  };
+
+  const onUp = () => {
+    limpar();
+    if (!estado) return;
+    const eraAtivo = estado.ativo;
+    const novoIdx = estado.idxAtual;
+    if (estado.clone) estado.clone.remove();
+    card.classList.remove("slot-vazio");
+    estado = null;
+
+    if (!eraAtivo) {
+      S.sel = idxInicial;
+      irParaPasso(2);
+      return;
+    }
+
+    if (novoIdx !== idxInicial) {
+      const [item] = S.itens.splice(idxInicial, 1);
+      S.itens.splice(novoIdx, 0, item);
+      S.sel = novoIdx;
+      RECEM_MOVIDO = novoIdx;
+      mudou();
+      toast(`Movido para a posição ${novoIdx + 1}.`);
+    }
+    renderRoteiro();
+  };
+
+  card.addEventListener("pointerdown", (e) => {
+    if (e.button && e.button !== 0) return;
+    if (e.target.closest("button")) return;
+    estado = {
+      ativo: false,
+      iniX: e.clientX,
+      iniY: e.clientY,
+      curX: e.clientX,
+      curY: e.clientY,
+      offX: 0,
+      offY: 0,
+      clone: null,
+      idxAtual: idxInicial,
+    };
+    const atraso = e.pointerType === "touch" ? 180 : 120;
+    timer = setTimeout(iniciarArrasto, atraso);
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
+    if (e.pointerType === "touch") {
+      window.addEventListener("touchmove", bloquearScroll, { passive: false });
+    }
+  });
 }
 
 function mover(de, para) {
