@@ -1243,6 +1243,7 @@ function ligarArrastoSegurar(card, grid, idxInicial) {
   };
 
   const moverComFlip = (alvoCard) => {
+    if (grid.dataset.animando === "1") return;
     const cards = Array.from(grid.children);
     const antes = new Map();
     cards.forEach(c => {
@@ -1254,6 +1255,7 @@ function ligarArrastoSegurar(card, grid, idxInicial) {
     const idxAlvo = cards.indexOf(alvoCard);
     if (idxCard < 0 || idxAlvo < 0 || idxCard === idxAlvo) return;
 
+    grid.dataset.animando = "1";
     if (idxCard < idxAlvo) grid.insertBefore(card, alvoCard.nextSibling);
     else grid.insertBefore(card, alvoCard);
 
@@ -1268,11 +1270,15 @@ function ligarArrastoSegurar(card, grid, idxInicial) {
       if (!dx && !dy) return;
       c.style.transition = "none";
       c.style.transform = `translate(${dx}px, ${dy}px)`;
-      requestAnimationFrame(() => {
-        c.style.transition = "transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)";
-        c.style.transform = "";
-      });
+      c.getBoundingClientRect(); // força reflow antes de animar
+      c.style.transition = "transform 0.24s cubic-bezier(0.22, 1, 0.36, 1)";
+      c.style.transform = "";
     });
+
+    setTimeout(() => {
+      grid.dataset.animando = "";
+      Array.from(grid.children).forEach(c => { c.style.transition = ""; });
+    }, 250);
   };
 
   const onMove = (e) => {
@@ -1301,6 +1307,7 @@ function ligarArrastoSegurar(card, grid, idxInicial) {
     if (e.clientY < 90) window.scrollBy(0, -10);
     else if (e.clientY > window.innerHeight - 90) window.scrollBy(0, 10);
 
+    if (grid.dataset.animando === "1") return;
     const els = document.elementsFromPoint(e.clientX, e.clientY);
     const alvo = els.find(el => el.classList && el.classList.contains("bloco-card") && el !== card && el.parentElement === grid);
     if (alvo) moverComFlip(alvo);
