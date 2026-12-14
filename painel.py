@@ -374,10 +374,18 @@ class Handler(BaseHTTPRequestHandler):
         n = int(self.headers.get("Content-Length") or 0)
         return self.rfile.read(n) if n else b""
 
-    # --- rotas GET ---
-    def do_GET(self):
+    def _rota_e_query(self):
         url = urlparse(self.path)
         rota, q = url.path, parse_qs(url.query)
+        if rota in ("/api/index.py", "/api/index"):
+            rota = (q.get("__rota") or ["/"])[0]
+            if not rota.startswith("/"):
+                rota = "/" + rota
+        return rota, q
+
+    # --- rotas GET ---
+    def do_GET(self):
+        rota, q = self._rota_e_query()
 
         if rota in ("/", "/index.html"):
             self._arquivo(HTML, "text/html; charset=utf-8")
@@ -457,8 +465,7 @@ class Handler(BaseHTTPRequestHandler):
 
     # --- rotas POST ---
     def do_POST(self):
-        url = urlparse(self.path)
-        rota, q = url.path, parse_qs(url.query)
+        rota, q = self._rota_e_query()
         try:
             if rota == "/api/imagem":
                 nome = unquote((q.get("nome") or ["imagem"])[0])
